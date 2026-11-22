@@ -1,0 +1,8 @@
+id,name,model,model_height,model_yaw,health,damage,move_speed,attack_range,attack_interval,cost,train_time,death_time,role,abilities,anim_move,anim_attack,anim_ability,placeholders,notes
+worker,Worker,res://Assets/Fruits models/Guava_CH3.glb,3.0,0,100,0,3,1,1,50,5,1.5,worker,build_wall|build_tower,Walk,Mining,Mining,model_height|move_speed|cost,Guava. 5 digs per trip then walks home to empty the bag
+archer,Archer,res://Assets/Fruits models/Watermelon.glb,3.0,90,100,12,4,13,1.5,150,10,1.5,ranged,booster_arrows|multi_arrows,CH1_Run,CH1_Attack,CH1_Attack,move_speed|attack_interval|cost,Watermelon. Range 13 ft
+twin_blader,Twin Blader,res://Assets/Fruits models/Banana.glb,3.2,0,100,12,4,1.5,1.0,125,10,1.5,melee,banana_shot,Run,Sword_Combo,Sword_Combo,move_speed|attack_range|attack_interval|cost,Banana
+healer,Healer,-,2.8,0,100,0,2,8,1,200,15,1.5,healer,heal_aura,-,-,-,model|move_speed|attack_range|cost,Grape (model is a .blend - placeholder until exported to GLB). Walker
+bomber,Suicide Bomber,res://Assets/Fruits models/Orange_CH3.glb,2.6,0,100,15,5,1,1,100,15,1.5,bomber,explode,Run,Explode,Explode,move_speed|cost,Orange. Explodes on contact with the unit's damage
+cloner,Cloner,-,3.0,0,100,12,4,1.5,1.0,200,15,1.5,melee,clone,-,-,-,model|move_speed|attack_range|attack_interval|cost,Plum (GLB has an 80x80 floor plane and 235k triangles - placeholder until re-exported)
+spell_caster,Spell Caster,res://Assets/Fruits models/Strawberry.glb,3.0,0,100,5,2,10,2,300,15,1.5,caster,poison|meteor_shower|mind_control,Walk,CastSpell,CastSpell,damage|attack_range|attack_interval|cost,Strawberry. Walker
