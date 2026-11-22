@@ -137,6 +137,7 @@ func _build_test_panel() -> void:
 		row.add_child(_button("Buy", func(): main.request(main.battle.buy(test_side, type))))
 		row.add_child(_button("Up", func(): main.request(main.battle.upgrade(test_side, type))))
 		test_box.add_child(row)
+	debug_label = Label.new()  # the old one was freed with the rest of the panel above
 	debug_label.add_theme_font_size_override("font_size", 14)
 	debug_label.autowrap_mode = TextServer.AUTOWRAP_WORD
 	debug_label.custom_minimum_size.x = 280
