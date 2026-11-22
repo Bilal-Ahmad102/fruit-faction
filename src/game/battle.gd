@@ -11,6 +11,9 @@ signal ability_used(u: Unit, ability_id: String)
 signal projectile_added(p: Dictionary)
 signal projectile_removed(p: Dictionary)
 signal effect(kind: String, pos: float, radius: float)
+signal side_lost(side: int)  ## that side's castle fell; the battle is over
+signal damaged(u: Unit, amount: float)  ## a living unit, wall, tower or castle lost health
+signal healed(healer: Unit, target: Unit, amount: float)  ## a healer restored health this step
 
 var bal: Balance
 var units: Array[Unit] = []
@@ -18,6 +21,8 @@ var projectiles: Array[Dictionary] = []
 var gold := [0, 0]
 var queues := [[], []]      ## per side, FIFO of {type, left}
 var levels := [{}, {}]      ## per side, unit type -> upgrade level
+var castles := [null, null]  ## per side, its castle Unit once place_castles() ran
+var winner := -1             ## side that won, or -1 while the fight goes on
 var _next_id := 1
 
 
@@ -110,6 +115,8 @@ func _room(side: int, type: String, count := 1) -> String:
 	return ""
 
 func buy(side: int, type: String) -> String:
+	if winner >= 0:
+		return "The match is over"
 	var why := _room(side, type)
 	if why != "":
 		return why
@@ -174,6 +181,13 @@ func add_gold(side: int, amount: int) -> void:
 	gold[side] += amount
 
 
+## Puts each side's castle on its base. With no enemy in range, fighters march to it and attack it;
+## destroying it wins. Arenas call this; tests that don't need castles leave it out.
+func place_castles() -> void:
+	for side in 2:
+		castles[side] = _add_structure(side, "castle", base_pos(side))
+
+
 # --- Upgrades ----------------------------------------------------------------
 
 func upgrade_cost(side: int, type: String) -> int:
@@ -193,9 +207,10 @@ func upgrade(side: int, type: String) -> String:
 # --- Health ------------------------------------------------------------------
 
 func hurt(u: Unit, amount: float) -> void:
-	if not u.alive:
+	if not u.alive or amount <= 0.0:
 		return
 	u.hp -= amount
+	damaged.emit(u, amount)
 	if u.hp <= 0.0:
 		u.hp = 0.0
 		u.alive = false
@@ -204,6 +219,9 @@ func hurt(u: Unit, amount: float) -> void:
 		if u.build_paid > 0:  # an unfinished build is refunded: every coin stays honest
 			gold[u.side] += u.build_paid
 			u.build_paid = 0
+		if u in castles and winner < 0:
+			winner = 1 - u.side
+			side_lost.emit(u.side)
 
 
 # --- Abilities -----------------------------------------------------------------
@@ -280,6 +298,8 @@ func use_ability(u: Unit, id: String, targets: Array = []) -> String:
 
 ## Advance the fight by dt seconds. Call from a fixed-step loop.
 func step(dt: float) -> void:
+	if winner >= 0:  # a castle fell: the fight is over
+		return
 	_train(dt)
 	for u in units.duplicate():
 		if u.alive:
@@ -315,7 +335,10 @@ func _tick(u: Unit, dt: float) -> void:
 		if bal.abilities[a].kind == "passive_heal":
 			for v in in_range(u.pos, bal.abilities[a].range, -1, u.side):
 				if not v.is_structure:
-					v.hp = minf(v.max_hp, v.hp + bal.abilities[a].amount * dt)
+					var gained := minf(v.max_hp - v.hp, bal.abilities[a].amount * dt)
+					if gained > 0.0:
+						v.hp += gained
+						healed.emit(u, v, gained)
 					v.poison_dps = 0.0
 	match r.role:
 		"worker": _tick_worker(u, dt)
@@ -340,24 +363,66 @@ func _move(u: Unit, dt: float, goal := INF) -> bool:
 
 func _tick_fighter(u: Unit, r: Dictionary, dt: float) -> void:
 	u.attack_timer = maxf(0.0, u.attack_timer - dt)
+	if u.swing_t >= 0.0:  # a started swing finishes before the unit moves or picks a new target
+		_swing(u, r, dt)
+		return
 	var t := nearest_enemy(u, range_of(u))
+	if r.role == "healer":
+		_tick_healer(u, t, dt)
+		return
 	if t == null:
 		u.state = "march"
 		_move(u, dt)
-		return
-	if r.role == "healer":
-		u.state = "hold"  # healers keep their distance and heal from behind
 		return
 	u.state = "attack"
 	if u.attack_timer > 0.0:
 		return
 	u.attack_timer = r.attack_interval
+	u.swing_t = 0.0
+	u.swing_target = t
+	u.swing_hits = 0
 	attacked.emit(u)
-	if r.role in ["ranged", "caster"]:
-		for i in arrows_of(u):
-			_fire(u, t, damage_of(u), "arrow")
-	else:
-		hurt(t, damage_of(u))
+	_swing(u, r, 0.0)
+
+
+## Healers never lead: they stop when an enemy is near, otherwise stay healer_gap behind the frontmost
+## fighter on their side (stepping back if the front falls back), or wait at home with no fighters.
+func _tick_healer(u: Unit, enemy_near: Unit, dt: float) -> void:
+	if enemy_near != null:
+		u.state = "hold"
+		return
+	var d := dir(u.side)
+	var goal: float = base_pos(u.side) + d * bal.cfg.spawn_offset
+	for v in units:
+		if v.alive and v.side == u.side and not v.is_structure and not bal.units[v.type].role in ["worker", "healer"]:
+			goal = maxf(goal * d, (v.pos - d * bal.cfg.healer_gap) * d) * d
+	if absf(goal - u.pos) < 0.05:
+		u.state = "wait"
+		return
+	u.state = "march"
+	_move(u, dt, goal)
+
+
+## Lands each blow of the swing at its hit_times fraction of the attack interval; the attack's damage
+## is split evenly across the blows, so damage per second does not change.
+func _swing(u: Unit, r: Dictionary, dt: float) -> void:
+	u.swing_t += dt
+	var times: Array = r.hit_times
+	while u.swing_hits < times.size() and u.swing_t >= times[u.swing_hits] * r.attack_interval:
+		u.swing_hits += 1
+		var t := u.swing_target
+		if not (t.alive and t.side != u.side and absf(t.pos - u.pos) <= range_of(u) + 0.0001):
+			t = nearest_enemy(u, range_of(u))  # the blow lands on whoever is in reach now, or misses
+		if t == null:
+			continue
+		var dmg := damage_of(u) / float(times.size())
+		if r.role in ["ranged", "caster"]:
+			for i in arrows_of(u):
+				_fire(u, t, dmg, "arrow" if r.role == "ranged" else "spell")
+		else:
+			hurt(t, dmg)
+	if u.swing_hits >= times.size():
+		u.swing_t = -1.0
 
 
 func _tick_bomber(u: Unit, dt: float) -> void:
@@ -422,9 +487,9 @@ func _tick_tower(u: Unit, dt: float) -> void:
 	u.attack_timer = absf(t.pos - u.pos) / bal.cfg.projectile_speed * bal.cfg.tower_lead
 
 
-func _fire(from: Unit, target: Unit, dmg: int, kind: String) -> void:
+func _fire(from: Unit, target: Unit, dmg: float, kind: String) -> void:
 	_next_id += 1
-	var p := {id = _next_id, side = from.side, target = target, pos = from.pos, damage = dmg, kind = kind, from_structure = from.is_structure}
+	var p := {id = _next_id, side = from.side, shooter = from, target = target, pos = from.pos, damage = dmg, kind = kind, from_structure = from.is_structure}
 	projectiles.append(p)
 	projectile_added.emit(p)
 

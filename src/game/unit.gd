@@ -21,6 +21,9 @@ var alive := true
 var dying := 0.0            ## seconds of death animation left
 var state := "march"
 var attack_timer := 0.0
+var swing_t := -1.0          ## seconds into the current attack swing, -1 when not swinging
+var swing_target: Unit      ## who the swing was aimed at
+var swing_hits := 0         ## blows of this swing already landed
 var work_timer := 0.0
 var cooldowns := {}         ## ability id -> seconds left
 var buffs := {}             ## ability id -> seconds left

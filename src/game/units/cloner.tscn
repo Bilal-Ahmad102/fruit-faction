@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/game/units/lane_unit_view.gd" id="1_view"]
+[ext_resource type="PackedScene" uid="uid://bbui1wiyb1wu1" path="res://Assets/Fruits models/Plum_Cloner.glb" id="2_plum"]
+[ext_resource type="PackedScene" path="res://src/game/units/health_bar.tscn" id="3_bar"]
+
+[sub_resource type="TorusMesh" id="TorusMesh_ring"]
+inner_radius = 0.42
+outer_radius = 0.52
+
+[sub_resource type="StandardMaterial3D" id="Mat_player"]
+shading_mode = 0
+albedo_color = Color(0.25, 0.85, 0.85, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_enemy"]
+shading_mode = 0
+albedo_color = Color(1, 0.93, 0.75, 1)
+
+[node name="Cloner" type="Node3D"]
+script = ExtResource("1_view")
+stride = 0.38
+max_move_anim_speed = 3.0
+
+[node name="Pivot" type="Node3D" parent="."]
+
+[node name="Model" parent="Pivot" instance=ExtResource("2_plum")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+
+[node name="PlayerRing" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
+mesh = SubResource("TorusMesh_ring")
+surface_material_override/0 = SubResource("Mat_player")
+
+[node name="EnemyRing" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
+visible = false
+mesh = SubResource("TorusMesh_ring")
+surface_material_override/0 = SubResource("Mat_enemy")
+
+[node name="HealthBar" parent="." instance=ExtResource("3_bar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.15, 0)

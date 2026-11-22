@@ -8,12 +8,13 @@ const FILES := ["units", "abilities", "structures", "config"]
 const ROLES := ["worker", "melee", "ranged", "healer", "bomber", "caster"]
 const KINDS := ["buff", "projectile", "passive_heal", "passive_explode", "clone", "area_poison", "area_damage", "mind_control", "build"]
 
-# column -> [type, min, max]. Types: id, str, int, float, enum, refs
+# column -> [type, min, max]. Types: id, str, int, float, enum, refs, fracs (| list of 0..1, ascending)
 const SCHEMA := {
 	"units": {
 		"id": ["id"], "name": ["str"], "model": ["str"], "model_height": ["float", 0.3, 20.0], "model_yaw": ["float", -360.0, 360.0],
 		"health": ["int", 1, 10000], "damage": ["int", 0, 1000], "move_speed": ["float", 0.0, 50.0],
-		"attack_range": ["float", 0.0, 100.0], "attack_interval": ["float", 0.1, 60.0], "cost": ["int", 0, 100000],
+		"attack_range": ["float", 0.0, 100.0], "attack_interval": ["float", 0.1, 60.0],
+		"hit_times": ["fracs"], "cost": ["int", 0, 100000],
 		"train_time": ["float", 0.0, 600.0], "death_time": ["float", 0.0, 10.0], "role": ["enum", ROLES],
 		"abilities": ["refs", "abilities"], "anim_move": ["str"], "anim_attack": ["str"], "anim_ability": ["str"],
 		"placeholders": ["str"], "notes": ["str"],
@@ -40,6 +41,7 @@ const CONFIG := {
 	"upgrade_damage_per_level": ["int", 0, 1000], "ability_bonus_pct": ["float", 0.0, 1000.0],
 	"army_limit": ["int", 1, 1000], "per_type_limit": ["int", 1, 1000], "projectile_speed": ["float", 1.0, 500.0],
 	"tower_lead": ["float", 0.1, 1.0], "wall_gap": ["float", 0.0, 10.0], "lane_spread": ["float", 0.0, 20.0],
+	"healer_gap": ["float", 0.0, 50.0],
 }
 
 var units := {}
@@ -156,6 +158,14 @@ func _value(file: String, line: int, col: String, s: String, rule: Array) -> Var
 			return s
 		"refs":
 			return Array(s.split("|", false)).filter(func(x): return x != "-")
+		"fracs":
+			var out := []
+			for part in s.split("|", false):
+				if not part.is_valid_float() or part.to_float() < 0.0 or part.to_float() > 1.0 or (out and part.to_float() < out[-1]):
+					errors.append("%s: \"%s\" must be fractions from 0 to 1 in order, like 0.32|0.68" % [where, s])
+					return [0.0]
+				out.append(part.to_float())
+			return out
 		"enum":
 			if not s in rule[1]:
 				errors.append("%s: \"%s\" is not one of %s" % [where, s, ", ".join(rule[1])])

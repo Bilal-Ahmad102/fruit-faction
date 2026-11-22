@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[sub_resource type="QuadMesh" id="Quad_back"]
+size = Vector2(1.2, 0.18)
+
+[sub_resource type="StandardMaterial3D" id="Mat_back"]
+shading_mode = 0
+albedo_color = Color(0.1, 0.1, 0.1, 1)
+no_depth_test = true
+render_priority = 1
+
+[sub_resource type="QuadMesh" id="Quad_fill"]
+size = Vector2(1.1, 0.1)
+center_offset = Vector3(0.55, 0, 0)
+
+[sub_resource type="StandardMaterial3D" id="Mat_player"]
+shading_mode = 0
+albedo_color = Color(0.25, 0.85, 0.85, 1)
+no_depth_test = true
+render_priority = 2
+
+[sub_resource type="StandardMaterial3D" id="Mat_enemy"]
+shading_mode = 0
+albedo_color = Color(1, 0.93, 0.75, 1)
+no_depth_test = true
+render_priority = 2
+
+[node name="HealthBar" type="Node3D"]
+
+[node name="Back" type="MeshInstance3D" parent="."]
+mesh = SubResource("Quad_back")
+surface_material_override/0 = SubResource("Mat_back")
+
+[node name="PlayerFill" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, 0, 0.01)
+mesh = SubResource("Quad_fill")
+surface_material_override/0 = SubResource("Mat_player")
+
+[node name="EnemyFill" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, 0, 0.01)
+visible = false
+mesh = SubResource("Quad_fill")
+surface_material_override/0 = SubResource("Mat_enemy")

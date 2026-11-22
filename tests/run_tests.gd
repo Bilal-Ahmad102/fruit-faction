@@ -5,18 +5,24 @@ extends SceneTree
 
 var _fails := 0
 var _current := ""
+var _checks := 0  ## checks run by the current test; 0 at the end means it crashed before checking
 
 
 func _initialize() -> void:
 	var names: Array = get_method_list().map(func(m): return m.name).filter(func(n: String): return n.begins_with("test_"))
 	for n in names:
 		_current = n
+		_checks = 0
 		call(n)
+		if _checks == 0:  # a script error aborts the test silently; never count that as a pass
+			_fails += 1
+			printerr("FAIL %s: ended without running a check (crashed?)" % n)
 	print("%d tests, %d failed" % [names.size(), _fails])
 	quit(1 if _fails else 0)
 
 
 func check(ok: bool, what: String) -> void:
+	_checks += 1
 	if not ok:
 		_fails += 1
 		printerr("FAIL %s: %s" % [_current, what])
@@ -270,3 +276,136 @@ func test_build_takes_gold_and_refunds_if_worker_dies() -> void:
 	check(b.gold[0] == 0, "paid up front")
 	b.hurt(w, 1000)
 	check(b.gold[0] == 2500, "refunded")
+
+
+# --- castles ----------------------------------------------------------------------
+
+func test_lone_twin_blader_attacks_enemy_castle() -> void:
+	var b := make()
+	b.place_castles()
+	var tb := b._spawn(0, "twin_blader", b.base_pos(1) - 3.0)
+	run(b, 3.0)
+	check(tb.state == "attack", "attacking with no units around, state %s" % tb.state)
+	check(b.castles[1].hp < b.castles[1].max_hp, "enemy castle took damage")
+	check(b.castles[0].hp == b.castles[0].max_hp, "own castle untouched")
+
+
+func test_destroying_castle_wins_and_freezes_battle() -> void:
+	var b := make()
+	b.place_castles()
+	var lost := []
+	b.side_lost.connect(func(side): lost.append(side))
+	b.castles[1].hp = 5.0
+	var tb := b._spawn(0, "twin_blader", b.base_pos(1) - 1.0)
+	run(b, 2.0)
+	check(b.winner == 0 and lost == [1], "you win when the enemy castle falls, winner %d lost %s" % [b.winner, lost])
+	var pos := tb.pos
+	var w := b._spawn(0, "worker")
+	run(b, 2.0)
+	check(tb.pos == pos and w.state == "to_mine" and w.pos == b.base_pos(0) + b.bal.cfg.spawn_offset, "nothing moves after the win")
+
+
+func test_castles_ignore_army_cap_and_mind_control() -> void:
+	var b := make()
+	b.place_castles()
+	check(b.army_count(0) == 0, "castles are not army units")
+	var caster := b._spawn(0, "spell_caster", b.base_pos(1) - 5.0)
+	check(b.use_ability(caster, "mind_control", [b.castles[1]]) != "", "castle can't be turned")
+
+
+# --- swing timing -------------------------------------------------------------------
+
+func test_twin_blader_blows_land_when_the_swords_hit() -> void:
+	var b := make()
+	b.bal.units.twin_blader.attack_interval = 1.0
+	b.bal.units.twin_blader.hit_times = [0.32, 0.68]
+	var tb := b._spawn(0, "twin_blader", 50.0)
+	var foe := b._spawn(1, "worker", 51.0)
+	foe.state = "dig"
+	foe.work_timer = 1000.0
+	run(b, 0.30, 0.01)
+	check(foe.hp == 100.0, "no damage before the first sword lands, hp %s" % foe.hp)
+	run(b, 0.05, 0.01)
+	check(foe.hp == 94.0, "left sword: half the damage, hp %s" % foe.hp)
+	run(b, 0.30, 0.01)
+	check(foe.hp == 94.0, "nothing between the blows, hp %s" % foe.hp)
+	run(b, 0.06, 0.01)
+	check(foe.hp == 88.0, "right sword: the other half, hp %s" % foe.hp)
+	check(tb.state == "attack", "still fighting")
+
+
+func test_bad_hit_times_are_reported() -> void:
+	var t := _texts()
+	t.units = t.units.replace("0.32|0.68", "0.7|0.2")
+	check("must be fractions" in "\n".join(Balance.parse(t).errors), "out-of-order hit times rejected")
+
+
+func test_archer_releases_arrow_at_the_bow_snap() -> void:
+	var b := make()
+	b.bal.units.archer.attack_interval = 1.5
+	b.bal.units.archer.hit_times = [0.6]
+	b._spawn(0, "archer", 40.0)
+	var foe := b._spawn(1, "worker", 50.0)
+	foe.state = "dig"
+	foe.work_timer = 1000.0
+	run(b, 0.85, 0.01)
+	check(b.projectiles.is_empty(), "no arrow while drawing the bow")
+	run(b, 0.06, 0.01)
+	check(b.projectiles.size() == 1 and b.projectiles[0].damage == 12.0, "one full-damage arrow at 0.6 of the attack")
+
+
+func test_spell_caster_throws_a_spell_bolt_at_the_hand_swing() -> void:
+	var b := make()
+	b.bal.units.spell_caster.attack_interval = 2.0
+	b.bal.units.spell_caster.hit_times = [0.38]
+	b._spawn(0, "spell_caster", 40.0)
+	var foe := b._spawn(1, "worker", 48.0)
+	foe.state = "dig"
+	foe.work_timer = 1000.0
+	run(b, 0.74, 0.01)
+	check(b.projectiles.is_empty(), "nothing before the throw")
+	run(b, 0.04, 0.01)
+	check(b.projectiles.size() == 1 and b.projectiles[0].kind == "spell", "a spell bolt leaves at 0.38 of the cast")
+
+
+func test_healer_stands_close_enough_to_heal_the_front_line() -> void:
+	var b := make()
+	var healer := b._spawn(0, "healer", 4.0)
+	var front := b._spawn(0, "twin_blader", 9.0)
+	b._spawn(1, "twin_blader", 16.0)
+	front.hp = 50.0
+	b.bal.units.twin_blader.damage = 0  # isolate the healing
+	run(b, 6.0)
+	check(healer.state == "hold", "healer stopped behind the fight")
+	check(absf(healer.pos - front.pos) <= b.bal.abilities.heal_aura.range, "front-line ally is inside the heal range")
+	check(front.hp > 60.0, "the fighting ally got healed, hp %s" % front.hp)
+
+
+func test_healer_never_walks_past_its_front_line() -> void:
+	var b := make()
+	var healer := b._spawn(0, "healer", 2.0)
+	var front := b._spawn(0, "twin_blader", 10.0)
+	b.bal.units.twin_blader.move_speed = 0.0001  # the front line stands still
+	run(b, 6.0)
+	check(healer.state == "wait", "waits behind, state %s" % healer.state)
+	check(is_equal_approx(healer.pos, front.pos - b.bal.cfg.healer_gap) or absf(healer.pos - (front.pos - b.bal.cfg.healer_gap)) < 0.1, "stays healer_gap behind, at %s" % healer.pos)
+
+
+func test_healer_steps_back_when_the_front_falls() -> void:
+	var b := make()
+	var front := b._spawn(0, "twin_blader", 20.0)
+	var back := b._spawn(0, "twin_blader", 8.0)
+	b.bal.units.twin_blader.move_speed = 0.0001
+	var healer := b._spawn(0, "healer", 17.0)
+	run(b, 0.5)
+	b.hurt(front, 1000)
+	run(b, 6.0)
+	check(healer.pos <= back.pos - b.bal.cfg.healer_gap + 0.1, "behind the new front, at %s" % healer.pos)
+
+
+func test_healer_alone_stays_home() -> void:
+	var b := make()
+	var healer := b._spawn(0, "healer", 2.0)
+	b._spawn(0, "worker")  # workers don't count as a front line
+	run(b, 5.0)
+	check(absf(healer.pos - (b.base_pos(0) + b.bal.cfg.spawn_offset)) < 0.1, "waits at home, at %s" % healer.pos)

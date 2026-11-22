@@ -18,3 +18,4 @@ projectile_speed,20,1,feet per second for arrows and bananas
 tower_lead,0.9,1,tower fires again at this fraction of the last arrow's flight time
 wall_gap,0.5,1,enemies stop this far in front of a wall
 lane_spread,2.4,0,visual sideways spread of a crowd (never affects range)
+healer_gap,2,1,a healer stays this far behind the frontmost fighter on its side (no fighters: it waits at home)
