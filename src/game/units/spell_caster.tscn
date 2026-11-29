@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://src/game/units/lane_unit_view.gd" id="1_view"]
-[ext_resource type="PackedScene" uid="uid://ddqf0al6q5inn" path="res://Assets/Fruits models/Strawberry.glb" id="2_straw"]
+[ext_resource type="PackedScene" uid="uid://db3302i6pamgw" path="res://Assets/Fruits models/Strawberry_LP.glb" id="2_straw"]
 [ext_resource type="PackedScene" path="res://src/game/units/health_bar.tscn" id="3_bar"]
 
 [sub_resource type="TorusMesh" id="TorusMesh_ring"]

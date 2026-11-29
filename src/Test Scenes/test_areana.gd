@@ -16,6 +16,8 @@ extends Node3D
 @export var end_screen_delay := 1.5  ## seconds to watch the castle fall before the result shows
 ## The computer plays the enemy side. Off: the enemy buy buttons show and you control both sides.
 @export var enemy_ai := true
+## Fruits cast sun shadows. Always off in web and phone builds: shadows double the draw calls.
+@export var unit_shadows := true
 @export_group("Unit menu")
 @export var pick_radius := 56.0      ## px from a unit's middle that a click or touch still picks it
 @export var long_press_time := 0.5   ## seconds a touch must be held to open the menu
@@ -160,6 +162,7 @@ func _on_unit_added(u: Unit) -> void:
 				view.aura_radius = battle.bal.abilities[a].range
 	_units.add_child(view)
 	_views[u] = view
+	_set_shadows(view)
 
 
 ## Shows every queued fruit waiting on top of its castle with a countdown on its head. Battle trains one
@@ -192,6 +195,7 @@ func _make_preview(side: int, entry: Dictionary) -> Dictionary:
 	var row: Dictionary = battle.bal.units[entry.type]
 	var view: Node3D = unit_scenes[entry.type].instantiate()  # no unit set: the view stays still
 	_units.add_child(view)
+	_set_shadows(view)
 	view.get_node("PlayerRing").visible = side == 0
 	view.get_node("EnemyRing").visible = side == 1
 	view.get_node("HealthBar").visible = false
@@ -219,6 +223,13 @@ func _action_time(row: Dictionary) -> float:
 		"healer":
 			return 0.0  # healing is a steady aura: play the animation as made
 	return row.attack_interval
+
+
+func _set_shadows(view: Node3D) -> void:
+	if unit_shadows and not OS.has_feature("web") and not OS.has_feature("mobile"):
+		return
+	for g in view.find_children("*", "GeometryInstance3D", true, false):
+		g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 func _on_effect(kind: String, pos: float, radius: float) -> void:

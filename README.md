@@ -96,9 +96,12 @@ The arena and UI only read state and send requests.
 ## Status
 
 - All systems and abilities work in the arena, against the computer or by hand.
-- Models need reducing for phones (target 3,000 to 6,000 triangles and 40 bones or fewer per unit).
+- Phone budget: textures are capped at 512 px on import (256 for bump and shine maps), Godot's automatic
+  mesh LOD draws about 4,500 to 6,000 triangles per fruit at game distance, and the Spell Caster uses a
+  reduced copy (`Strawberry_LP.glb`, made with Blender's Decimate). Fruits cast no shadows in web and
+  phone builds. 60 fruits on screen: about 1,000 draw calls.
 - No idle or death animations yet; death is a squish-and-pop in code.
-- Web export builds and runs in a desktop browser; phone performance not yet tested.
+- Web build: about 18 MB to download (compressed), runs in a desktop browser; not yet tested on a real phone.
 
 Design decisions and open questions: [`design/fruit-faction-decisions.md`](design/fruit-faction-decisions.md).
 
