@@ -11,6 +11,9 @@ extends Node3D
 @export var arrow_arc := 0.08  ## arc height per world unit of flight distance
 ## Which scene plays each Battle effect (explode, meteor_shower, ...). Set in the Inspector.
 @export var effect_scenes := {}
+## Show the start screen first. Off: the match starts at once (recording and test tools).
+@export var show_start_screen := true
+@export var end_screen_delay := 1.5  ## seconds to watch the castle fall before the result shows
 ## The computer plays the enemy side. Off: the enemy buy buttons show and you control both sides.
 @export var enemy_ai := true
 @export_group("Unit menu")
@@ -52,6 +55,8 @@ var _shots := {}           ## projectile id -> {p, node, from: Vector3, distance
 var _training := [[], []]  ## per side, in queue order: {entry, view, timer} for each fruit in training
 var _next_number := {}     ## Unit -> time (s) its next number may show
 var _ai: EnemyAI
+var _playing := false      ## the battle runs only between Play and the end of the match
+static var _skip_start_once := false  ## Play Again reloads the scene straight into a new match
 var _menu_unit: Unit       ## whose menu is open, or null
 var _press_at := -1.0      ## when the current left press / touch started, -1 when none
 var _press_pos := Vector2.ZERO
@@ -87,13 +92,18 @@ func _ready() -> void:
 	for n in $CanvasLayer/Control/HBoxContainer.get_children():
 		if n.name.begins_with("Enemy"):  # the computer buys for the enemy
 			n.visible = not enemy_ai
+	if show_start_screen and not _skip_start_once:
+		%StartScreen.show()
+	else:
+		start_match()
+	_skip_start_once = false
 	for side in 2:
 		_castle_bars[side].get_node("PlayerFill").visible = side == 0
 		_castle_bars[side].get_node("EnemyFill").visible = side == 1
 
 
 func _physics_process(delta: float) -> void:
-	if battle:
+	if battle and _playing:
 		if _ai:
 			_ai.step(delta)
 		battle.step(delta)
@@ -459,8 +469,31 @@ func _update_target_bar() -> void:
 	%TargetBar.show()
 
 
+# --- Match flow -------------------------------------------------------------------
+
+## Called by the start screen's Play button.
+func start_match() -> void:
+	%StartScreen.hide()
+	_playing = true
+
+
+## Called by the end screen: a fresh match, skipping the start screen.
+func play_again() -> void:
+	_skip_start_once = true
+	get_tree().reload_current_scene()
+
+
+## Called by the end screen: back to the start screen.
+func main_menu() -> void:
+	get_tree().reload_current_scene()
+
+
 func _on_side_lost(side: int) -> void:
-	_show_message("You win! The enemy castle has fallen." if side == 1 else "Defeat. Your castle has fallen.", 0.0)
+	_stop_targeting()
+	close_menu()
+	%ResultLabel.text = "You win!" if side == 1 else "Defeat"
+	%ResultDetail.text = "The enemy castle has fallen." if side == 1 else "Your castle has fallen."
+	get_tree().create_timer(end_screen_delay).timeout.connect(%EndScreen.show)
 
 
 func _show_message(text: String, seconds := 2.0) -> void:

@@ -32,6 +32,8 @@ godot --path . --editor   # open the editor
 
 In the arena:
 
+- **Play** on the start screen begins the match; when a castle falls, **Play Again** starts a new
+  one and **Main Menu** goes back. Untick **Show Start Screen** on the arena to skip it while testing.
 - Bottom bar buys units. They train on top of your castle, then march.
 - **Right double click** a unit (or **long press** on touch) to open its menu beside it: abilities,
   Build Wall / Build Tower for workers, and upgrades. Mind Control then asks you to click the enemies.
