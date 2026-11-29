@@ -5,9 +5,9 @@ Two armies march toward each other along one lane and fight automatically. Worke
 and gold pays for units, upgrades, walls and towers. The player wins through timing: when to
 spend, what to upgrade, and the moment to trigger an ability.
 
-This repository holds the fruit faction and its test arena: seven units, their abilities,
-walls and towers, gold mining, upgrades and the ability menu. Online play, the second faction,
-maps, menus, a computer opponent and a win condition come later.
+This repository holds the fruit faction and its arena: seven units, their abilities, walls and
+towers, gold mining, upgrades, the ability menu, a computer opponent and castles to destroy.
+Online play, the second faction, more maps and menus come later.
 
 ## Units
 
@@ -26,16 +26,31 @@ maps, menus, a computer opponent and a win condition come later.
 Needs Godot 4.7.
 
 ```bash
-godot --path .            # play the test arena
+godot --path .            # play the arena (src/Test Scenes/test_areana.tscn) against the computer
 godot --path . --editor   # open the editor
 ```
 
 In the arena:
 
-- **Right double click** a unit (or **long press** on touch) to open its ability menu beside it.
-- **Drag** to pan along the lane.
-- Bottom bar buys units. **Test** (top left) spawns units, adds gold and upgrades for either side,
-  and shows the data fingerprint and how many placeholder values remain.
+- Bottom bar buys units. They train on top of your castle, then march.
+- **Right double click** a unit (or **long press** on touch) to open its menu beside it: abilities,
+  Build Wall / Build Tower for workers, and upgrades. Mind Control then asks you to click the enemies.
+- Destroy the enemy castle to win.
+- The computer plays the enemy (`EnemyAI`, numbers `ai_*` in `config.csv`). Untick **Enemy Ai** on
+  the arena root in the Inspector to play both sides by hand with the enemy buy buttons.
+
+The older code-built arena (`src/game/main.tscn`) with its test panel is still in the project.
+
+## Web build
+
+Install the Godot 4.7.2 export templates, then:
+
+```bash
+godot --headless --path . --export-release "Web" build/web/index.html
+python3 -m http.server -d build/web 8000   # open http://localhost:8000
+```
+
+The preset is single-threaded, so it runs on any static host without special headers.
 
 ## Tests
 
@@ -44,7 +59,7 @@ godot --headless --path . -s res://tests/run_tests.gd
 ```
 
 Exits 0 when every test passes. The tests cover buying, training times, caps, upgrade maths,
-combat, walls, towers, mining and every ability.
+combat, walls, towers, mining, every ability and the computer opponent.
 
 ## Changing the balance
 
@@ -78,11 +93,10 @@ The arena and UI only read state and send requests.
 
 ## Status
 
-- All systems and abilities work in the test arena.
-- Healer and Cloner show placeholder capsules until their models are exported as light GLBs.
+- All systems and abilities work in the arena, against the computer or by hand.
 - Models need reducing for phones (target 3,000 to 6,000 triangles and 40 bones or fewer per unit).
 - No idle or death animations yet; death is a squish-and-pop in code.
-- Web export and phone performance not yet tested.
+- Web export builds and runs in a desktop browser; phone performance not yet tested.
 
 Design decisions and open questions: [`design/fruit-faction-decisions.md`](design/fruit-faction-decisions.md).
 

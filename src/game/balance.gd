@@ -42,6 +42,8 @@ const CONFIG := {
 	"army_limit": ["int", 1, 1000], "per_type_limit": ["int", 1, 1000], "projectile_speed": ["float", 1.0, 500.0],
 	"tower_lead": ["float", 0.1, 1.0], "wall_gap": ["float", 0.0, 10.0], "lane_spread": ["float", 0.0, 20.0],
 	"healer_gap": ["float", 0.0, 50.0],
+	"ai_think_interval": ["float", 0.05, 60.0], "ai_workers": ["int", 0, 100], "ai_max_queue": ["int", 1, 100],
+	"ai_towers": ["int", 0, 100], "ai_upgrade_gold": ["int", 0, 1000000],
 }
 
 var units := {}

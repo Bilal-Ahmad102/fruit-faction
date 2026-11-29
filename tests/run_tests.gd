@@ -409,3 +409,42 @@ func test_healer_alone_stays_home() -> void:
 	b._spawn(0, "worker")  # workers don't count as a front line
 	run(b, 5.0)
 	check(absf(healer.pos - (b.base_pos(0) + b.bal.cfg.spawn_offset)) < 0.1, "waits at home, at %s" % healer.pos)
+
+
+func test_ai_trains_its_workers_first() -> void:
+	var b := make()
+	b.add_gold(1, 10000)
+	var ai := EnemyAI.new(b, 1)
+	for i in 30:
+		ai.think()
+		run(b, 1.0)
+	check(b.army_count(1, "worker") == b.bal.cfg.ai_workers, "has %d workers, wants %d" % [b.army_count(1, "worker"), b.bal.cfg.ai_workers])
+	check(b.army_count(1) > b.bal.cfg.ai_workers, "then trains fighters too")
+
+
+func test_ai_fires_an_ability_when_an_enemy_is_in_reach() -> void:
+	var b := make()
+	var caster := b._spawn(1, "spell_caster", 50.0)
+	b._spawn(0, "twin_blader", 50.0 - b.range_of(caster) + 0.5)
+	EnemyAI.new(b, 1).think()
+	check(caster.cooldowns.values().any(func(c): return c > 0.0), "used one of its spells")
+
+
+func test_ai_keeps_abilities_with_no_enemy_near() -> void:
+	var b := make()
+	var archer := b._spawn(1, "archer", 90.0)
+	EnemyAI.new(b, 1).think()
+	check(archer.buffs.is_empty(), "no buff wasted on an empty lane")
+
+
+func test_ai_beats_an_empty_side() -> void:
+	var b := make()
+	b.gold = [0, 1000]
+	b.place_castles()
+	var ai := EnemyAI.new(b, 1)
+	for i in roundi(900.0 * 10):
+		ai.step(0.1)
+		b.step(0.1)
+		if b.winner >= 0:
+			break
+	check(b.winner == 1, "the computer destroys an undefended castle within 15 minutes (winner %d)" % b.winner)

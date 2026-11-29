@@ -17,6 +17,14 @@
 [ext_resource type="PackedScene" path="res://src/game/units/spell_bolt.tscn" id="15_bolt"]
 [ext_resource type="PackedScene" path="res://src/game/units/healer.tscn" id="16_healer"]
 [ext_resource type="PackedScene" path="res://src/game/units/cloner.tscn" id="17_cloner"]
+[ext_resource type="PackedScene" path="res://src/game/units/wall.tscn" id="18_wall"]
+[ext_resource type="PackedScene" path="res://src/game/units/tower.tscn" id="19_tower"]
+[ext_resource type="PackedScene" path="res://src/game/units/banana.tscn" id="20_banana"]
+[ext_resource type="PackedScene" path="res://src/game/units/poison_cloud.tscn" id="21_poison"]
+[ext_resource type="PackedScene" path="res://src/game/units/meteor_blast.tscn" id="22_meteor"]
+[ext_resource type="PackedScene" path="res://src/game/units/mind_control_flash.tscn" id="23_mind"]
+[ext_resource type="PackedScene" path="res://src/game/units/clone_puff.tscn" id="24_clone"]
+[ext_resource type="Script" path="res://src/ui/ability_button.gd" id="25_ability"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ir3s7"]
 albedo_texture = ExtResource("1_0o0gf")
@@ -50,16 +58,23 @@ unit_scenes = {
 "bomber": ExtResource("11_bomber"),
 "cloner": ExtResource("17_cloner"),
 "healer": ExtResource("16_healer"),
+"tower": ExtResource("19_tower"),
+"wall": ExtResource("18_wall"),
 "spell_caster": ExtResource("14_caster"),
 "twin_blader": ExtResource("6_blader"),
 "worker": ExtResource("5_worker")
 }
 projectile_scenes = {
 "arrow": ExtResource("10_arrow"),
+"banana": ExtResource("20_banana"),
 "spell": ExtResource("15_bolt")
 }
 effect_scenes = {
-"explode": ExtResource("12_boom")
+"clone": ExtResource("24_clone"),
+"explode": ExtResource("12_boom"),
+"meteor_shower": ExtResource("22_meteor"),
+"mind_control": ExtResource("23_mind"),
+"poison": ExtResource("21_poison")
 }
 training_timer_scene = ExtResource("13_timer")
 damage_number_scene = ExtResource("8_num")
@@ -800,4 +815,125 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 18
 text = "Enemy"
 
+[node name="AbilityMenu" type="PanelContainer" parent="CanvasLayer/Control"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_right = 280.0
+offset_bottom = 120.0
+
+[node name="List" type="VBoxContainer" parent="CanvasLayer/Control/AbilityMenu"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="MenuTitle" type="Label" parent="CanvasLayer/Control/AbilityMenu/List"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Unit"
+horizontal_alignment = 1
+
+[node name="Upgrade" type="Button" parent="CanvasLayer/Control/AbilityMenu/List"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+focus_mode = 0
+alignment = 0
+script = ExtResource("25_ability")
+ability_id = "upgrade"
+
+[node name="BoosterArrows" type="Button" parent="CanvasLayer/Control/AbilityMenu/List"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+focus_mode = 0
+alignment = 0
+script = ExtResource("25_ability")
+ability_id = "booster_arrows"
+
+[node name="MultiArrows" type="Button" parent="CanvasLayer/Control/AbilityMenu/List"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+focus_mode = 0
+alignment = 0
+script = ExtResource("25_ability")
+ability_id = "multi_arrows"
+
+[node name="BananaShot" type="Button" parent="CanvasLayer/Control/AbilityMenu/List"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+focus_mode = 0
+alignment = 0
+script = ExtResource("25_ability")
+ability_id = "banana_shot"
+
+[node name="Clone" type="Button" parent="CanvasLayer/Control/AbilityMenu/List"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+focus_mode = 0
+alignment = 0
+script = ExtResource("25_ability")
+ability_id = "clone"
+
+[node name="Poison" type="Button" parent="CanvasLayer/Control/AbilityMenu/List"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+focus_mode = 0
+alignment = 0
+script = ExtResource("25_ability")
+ability_id = "poison"
+
+[node name="MeteorShower" type="Button" parent="CanvasLayer/Control/AbilityMenu/List"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+focus_mode = 0
+alignment = 0
+script = ExtResource("25_ability")
+ability_id = "meteor_shower"
+
+[node name="MindControl" type="Button" parent="CanvasLayer/Control/AbilityMenu/List"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+focus_mode = 0
+alignment = 0
+script = ExtResource("25_ability")
+ability_id = "mind_control"
+
+[node name="BuildWall" type="Button" parent="CanvasLayer/Control/AbilityMenu/List"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+focus_mode = 0
+alignment = 0
+script = ExtResource("25_ability")
+ability_id = "build_wall"
+
+[node name="BuildTower" type="Button" parent="CanvasLayer/Control/AbilityMenu/List"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+focus_mode = 0
+alignment = 0
+script = ExtResource("25_ability")
+ability_id = "build_tower"
+
+[node name="Close" type="Button" parent="CanvasLayer/Control/AbilityMenu/List"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+focus_mode = 0
+text = "Close"
+
+[node name="TargetBar" type="Label" parent="CanvasLayer/Control"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_top = 110.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0.85, 0.7, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 1
+
 [connection signal="timeout" from="CanvasLayer/Control/MessageTimer" to="CanvasLayer/Control/Message" method="hide"]
+
+[connection signal="pressed" from="CanvasLayer/Control/AbilityMenu/List/Close" to="." method="close_menu"]

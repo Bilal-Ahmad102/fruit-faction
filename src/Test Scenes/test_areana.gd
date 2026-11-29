@@ -1,7 +1,7 @@
 extends Node3D
-## Test arena: buy any of the 7 fruit units for either side. Workers mine the shared gold mine;
-## Twin Bladers march to the enemy castle, fight anything on the way, then attack the castle.
-## Destroying a castle ends the match.
+## Test arena: buy any of the 7 fruit units. The enemy side is played by EnemyAI, or by hand with its
+## buy buttons when enemy_ai is off. Right double click (or long press) on a unit opens its menu:
+## abilities, building walls and towers, upgrades. Destroying a castle ends the match.
 ## Layout, UI and buy buttons live in test_areana.tscn. Rules come from Battle, numbers from data/*.csv.
 
 ## Which scene draws each unit type (units.csv id -> scene). Set in the Inspector.
@@ -11,6 +11,13 @@ extends Node3D
 @export var arrow_arc := 0.08  ## arc height per world unit of flight distance
 ## Which scene plays each Battle effect (explode, meteor_shower, ...). Set in the Inspector.
 @export var effect_scenes := {}
+## The computer plays the enemy side. Off: the enemy buy buttons show and you control both sides.
+@export var enemy_ai := true
+@export_group("Unit menu")
+@export var pick_radius := 56.0      ## px from a unit's middle that a click or touch still picks it
+@export var long_press_time := 0.5   ## seconds a touch must be held to open the menu
+@export var menu_offset := Vector2(36, -60)  ## px from the unit to the menu's top-left corner
+@export_group("")
 @export_group("Training")
 ## Shown on the head of each fruit still in training: seconds until it is ready to march.
 @export var training_timer_scene: PackedScene
@@ -44,6 +51,13 @@ var _next_heal_number := {}  ## Unit -> time (s) its next heal number may show
 var _shots := {}           ## projectile id -> {p, node, from: Vector3, distance}
 var _training := [[], []]  ## per side, in queue order: {entry, view, timer} for each fruit in training
 var _next_number := {}     ## Unit -> time (s) its next number may show
+var _ai: EnemyAI
+var _menu_unit: Unit       ## whose menu is open, or null
+var _press_at := -1.0      ## when the current left press / touch started, -1 when none
+var _press_pos := Vector2.ZERO
+var _targeting := ""       ## ability waiting for the player to pick enemies (mind control), or ""
+var _target_caster: Unit
+var _targets: Array[Unit] = []
 
 
 func _ready() -> void:
@@ -68,6 +82,11 @@ func _ready() -> void:
 	battle.projectile_removed.connect(_on_shot_removed)
 	battle.effect.connect(_on_effect)
 	battle.place_castles()
+	if enemy_ai:
+		_ai = EnemyAI.new(battle, 1, randi())
+	for n in $CanvasLayer/Control/HBoxContainer.get_children():
+		if n.name.begins_with("Enemy"):  # the computer buys for the enemy
+			n.visible = not enemy_ai
 	for side in 2:
 		_castle_bars[side].get_node("PlayerFill").visible = side == 0
 		_castle_bars[side].get_node("EnemyFill").visible = side == 1
@@ -75,6 +94,8 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	if battle:
+		if _ai:
+			_ai.step(delta)
 		battle.step(delta)
 
 
@@ -91,6 +112,10 @@ func _process(_delta: float) -> void:
 	_show_numbers()
 	_move_shots()
 	_show_training()
+	_update_menu()
+	if _press_at >= 0.0 and Time.get_ticks_msec() / 1000.0 - _press_at >= long_press_time:
+		_press_at = -1.0
+		_open_menu(_unit_at(_press_pos))
 
 
 ## Called by the buy buttons. Shows the reason when the purchase is refused.
@@ -110,8 +135,12 @@ func _on_unit_added(u: Unit) -> void:
 		return
 	var view: Node3D = unit_scenes[u.type].instantiate()
 	view.unit = u
-	view.row = battle.bal.units[u.type]
+	view.row = battle.row(u)
 	view.lane_origin = _player_base.global_position
+	if u.is_structure:
+		_units.add_child(view)
+		_views[u] = view
+		return
 	view.action_time = _action_time(view.row)
 	if "digs_per_trip" in view:
 		view.digs_per_trip = battle.bal.cfg.digs_per_trip
@@ -187,7 +216,7 @@ func _on_effect(kind: String, pos: float, radius: float) -> void:
 		return
 	var fx: Node3D = effect_scenes[kind].instantiate()
 	if "radius" in fx:
-		fx.radius = radius
+		fx.radius = maxf(radius, 0.8)  # mind control has no area: still show a small flash
 	fx.position = _player_base.global_position + Vector3(pos, 0.8, 0)  # Effects sits at the origin
 	_effects.add_child(fx)
 
@@ -288,6 +317,146 @@ func _move_shots() -> void:
 		if not at.is_equal_approx(s.node.position):
 			s.node.look_at_from_position(s.node.position, at)  # point along the flight
 		s.node.position = at
+
+
+# --- Unit menu ----------------------------------------------------------------
+
+func _unhandled_input(event: InputEvent) -> void:
+	if battle == null:
+		return
+	if event is InputEventMouseButton:
+		if event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
+			if _targeting != "":
+				_cast_on_targets()
+			elif event.double_click:
+				_open_menu(_unit_at(event.position))
+		elif event.button_index == MOUSE_BUTTON_LEFT:
+			if not event.pressed:
+				_press_at = -1.0
+			elif _targeting != "":
+				_pick_target(event.position)
+			else:
+				close_menu()
+				_press_at = Time.get_ticks_msec() / 1000.0
+				_press_pos = event.position
+	elif event is InputEventMouseMotion and _press_at >= 0.0 and event.position.distance_to(_press_pos) > pick_radius * 0.5:
+		_press_at = -1.0  # a drag, not a long press
+	elif event.is_action_pressed("ui_cancel"):
+		if _targeting != "":
+			_stop_targeting()
+		else:
+			close_menu()
+
+
+## The living unit (not wall or tower) drawn nearest a screen point, within pick_radius, or null.
+func _unit_at(screen: Vector2) -> Unit:
+	var cam := get_viewport().get_camera_3d()
+	var best: Unit = null
+	var best_d := pick_radius
+	for u in _views:
+		if not u.alive or u.is_structure:
+			continue
+		var world: Vector3 = _views[u].global_position + Vector3(0, 0.8, 0)
+		if cam.is_position_behind(world):
+			continue
+		var d := cam.unproject_position(world).distance_to(screen)
+		if d < best_d:
+			best_d = d
+			best = u
+	return best
+
+
+func _controls(u: Unit) -> bool:
+	return u.side == 0 or not enemy_ai
+
+
+func _open_menu(u: Unit) -> void:
+	if u == null or not _controls(u) or battle.winner >= 0:
+		return
+	_menu_unit = u
+	%MenuTitle.text = battle.bal.units[u.type].name + (" (clone)" if u.is_clone else "")
+	%AbilityMenu.show()
+	_update_menu()
+
+
+## Called by the menu's Close button, a click elsewhere, or Esc.
+func close_menu() -> void:
+	_menu_unit = null
+	%AbilityMenu.hide()
+
+
+## Keeps the open menu beside its unit and its lines current; closes it when the unit is gone.
+func _update_menu() -> void:
+	if _menu_unit == null:
+		return
+	if not _menu_unit.alive or not _controls(_menu_unit) or not _views.has(_menu_unit) or battle.winner >= 0:
+		close_menu()
+		return
+	for b in %AbilityMenu.get_node("List").get_children():
+		if b.has_method("refresh"):
+			b.refresh(battle, _menu_unit)
+	var menu: Control = %AbilityMenu
+	menu.reset_size()  # shrink to the lines this unit shows
+	var cam := get_viewport().get_camera_3d()
+	var at := cam.unproject_position(_views[_menu_unit].global_position + Vector3(0, 1.0, 0)) + menu_offset
+	var screen := get_viewport().get_visible_rect().size
+	menu.position = at.clamp(Vector2.ZERO, screen - menu.size)
+
+
+## Called by the menu's ability buttons with an abilities.csv id, or "upgrade".
+func use_menu(ability_id: String) -> void:
+	var u := _menu_unit
+	if u == null:
+		return
+	var why := ""
+	if ability_id == "upgrade":
+		why = battle.upgrade(u.side, u.type)
+	else:
+		why = battle.use_ability(u, ability_id)
+		if why == "Pick an enemy unit in range":  # ready to cast: the player picks who
+			_targeting = ability_id
+			_target_caster = u
+			_targets.clear()
+			close_menu()
+			_update_target_bar()
+			return
+	if why != "":
+		_show_message(why)
+
+
+func _pick_target(screen: Vector2) -> void:
+	var t := _unit_at(screen)
+	if t == null or t.side == _target_caster.side or t in _targets:
+		return
+	if absf(t.pos - _target_caster.pos) > battle.range_of(_target_caster):
+		_show_message("Too far from the %s" % battle.bal.units[_target_caster.type].name)
+		return
+	_targets.append(t)
+	if _targets.size() >= int(battle.bal.abilities[_targeting].amount):
+		_cast_on_targets()
+	else:
+		_update_target_bar()
+
+
+func _cast_on_targets() -> void:
+	if not _targets.is_empty():
+		var why := battle.use_ability(_target_caster, _targeting, _targets)
+		if why != "":
+			_show_message(why)
+	_stop_targeting()
+
+
+func _stop_targeting() -> void:
+	_targeting = ""
+	_targets.clear()
+	%TargetBar.hide()
+
+
+func _update_target_bar() -> void:
+	var a: Dictionary = battle.bal.abilities[_targeting]
+	%TargetBar.text = "%s: click up to %d enemies near the %s (%d picked)\nRight click to cast now, Esc to cancel" % [
+		a.name, int(a.amount), battle.bal.units[_target_caster.type].name, _targets.size()]
+	%TargetBar.show()
 
 
 func _on_side_lost(side: int) -> void:

@@ -52,11 +52,25 @@ surface_material_override/0 = SubResource("Mat_enemy")
 [node name="HealthBar" parent="." instance=ExtResource("3_bar")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.85, 0)
 
-[node name="BagAttachment" type="BoneAttachment3D" parent="Pivot/Model/RIG_CH4/Skeleton3D"]
+[node name="BagAttachment" type="BoneAttachment3D" parent="Pivot"]
 bone_name = "spine.007"
+use_external_skeleton = true
+external_skeleton = NodePath("../Model/RIG_CH4/Skeleton3D")
 
-[node name="Gold" type="MeshInstance3D" parent="Pivot/Model/RIG_CH4/Skeleton3D/BagAttachment"]
+[node name="Gold" type="MeshInstance3D" parent="Pivot/BagAttachment"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.084, 0.488, -0.047)
 visible = false
+mesh = SubResource("SphereMesh_gold")
+surface_material_override/0 = SubResource("Mat_gold")
+
+[node name="GroundBag" type="Node3D" parent="Pivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 0, 0.35)
+visible = false
+
+[node name="BagMesh" type="MeshInstance3D" parent="Pivot/GroundBag"]
+transform = Transform3D(0.83, 0, 0, 0, 0.83, 0, 0, 0, 0.83, 0.487, 0.284, 0.105)
+
+[node name="Gold" type="MeshInstance3D" parent="Pivot/GroundBag"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
 mesh = SubResource("SphereMesh_gold")
 surface_material_override/0 = SubResource("Mat_gold")
