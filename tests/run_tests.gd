@@ -182,7 +182,7 @@ func test_worker_trip_brings_digs_times_gold() -> void:
 	var trip: float = (b.bal.cfg.mine_offset - b.bal.cfg.spawn_offset) / b.bal.units.worker.move_speed \
 		+ b.bal.cfg.digs_per_trip * b.bal.cfg.dig_time + b.bal.cfg.mine_offset / b.bal.units.worker.move_speed
 	run(b, trip + 0.5)
-	check(b.gold[0] == 25, "5 digs x 5 gold, got %d" % b.gold[0])
+	check(b.gold[0] == 5, "5 digs x 1 gold, got %d" % b.gold[0])
 	check(w.state == "to_mine", "walks back to the mine")
 
 
@@ -255,6 +255,19 @@ func test_bomber_pops_and_hurts_nearby_enemies() -> void:
 	run(b, 2.0)
 	check(not bomb.alive, "bomber popped")
 	check(near.hp == 85.0, "15 damage nearby, hp %s" % near.hp)
+	check(far.hp == 100.0, "far worker untouched")
+
+
+func test_sent_bomber_runs_to_the_spot_and_pops_there() -> void:
+	var b := make()
+	var bomb := b._spawn(0, "bomber", 20.0)
+	var far := b._spawn(1, "worker", 70.0)
+	far.state = "dig"
+	far.work_timer = 1000.0
+	check(b.send_bomber(bomb, 60.0) == "", "sent")
+	run(b, 15.0)
+	check(not bomb.alive, "popped at the spot")
+	check(absf(bomb.pos - 60.0) < 0.5, "popped at 60, pos %s" % bomb.pos)
 	check(far.hp == 100.0, "far worker untouched")
 
 

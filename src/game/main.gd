@@ -196,6 +196,9 @@ func _pick_target(screen: Vector2) -> void:
 	if u == null or u.is_structure:
 		ui.toast("Tap an enemy unit")
 		return
+	if targeting.get("send", false):  # a bomber's order: one enemy, and the bomber runs to it
+		targeting.picked = [u]
+		return
 	if u in targeting.picked:
 		targeting.picked.erase(u)
 	elif targeting.picked.size() < int(bal.abilities[targeting.ability].amount):
@@ -218,8 +221,16 @@ func request_ability(u: Unit, id: String) -> void:
 		return
 	request(battle.use_ability(u, id))
 
+## Send-bomber targeting: the menu's "Send to an enemy" button.
+func start_send(u: Unit) -> void:
+	targeting = {caster = u, ability = "explode", picked = [], send = true}
+	ui.close_menu()
+	ui.show_targeting(true)
+
 func finish_targeting(cast: bool) -> void:
-	if cast:
+	if cast and targeting.get("send", false):
+		request("Tap an enemy first" if targeting.picked.is_empty() else battle.send_bomber(targeting.caster, targeting.picked[0].pos))
+	elif cast:
 		request(battle.use_ability(targeting.caster, targeting.ability, targeting.picked))
 	targeting = {}
 	ui.show_targeting(false)

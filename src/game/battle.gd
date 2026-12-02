@@ -425,13 +425,25 @@ func _swing(u: Unit, r: Dictionary, dt: float) -> void:
 		u.swing_t = -1.0
 
 
+## Player order: the bomber runs to this spot, and pops there if no enemy meets it first.
+func send_bomber(u: Unit, spot: float) -> String:
+	if not u.alive or u.is_structure or u.type != "bomber" or u.state == "explode":
+		return "Only a Suicide Bomber can be sent"
+	u.order_pos = spot
+	return ""
+
+
 func _tick_bomber(u: Unit, dt: float) -> void:
 	var a: Dictionary = bal.abilities[bal.units[u.type].abilities[0]] if bal.units[u.type].abilities else {}
 	if u.state != "explode":
 		if nearest_enemy(u, bal.units[u.type].attack_range) == null:
 			u.state = "march"
-			_move(u, dt)
-			return
+			if u.order_pos < 0.0:
+				_move(u, dt)
+				return
+			if not _move(u, dt, u.order_pos):
+				return
+			# arrived at the sent spot: the fuse starts here
 		u.state = "explode"
 		u.work_timer = a.get("duration", 0.0)
 		attacked.emit(u)

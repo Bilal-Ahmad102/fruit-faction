@@ -35,3 +35,4 @@ var bag := 0
 var digs := 0
 var build_type := ""
 var build_paid := 0
+var order_pos := -1.0       ## bomber only: the spot the player sent it to; -1 when it marches on its own

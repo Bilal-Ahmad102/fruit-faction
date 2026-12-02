@@ -160,8 +160,9 @@ func _process(dt: float) -> void:
 			main.bal.fingerprint, main.bal.placeholders.size(), ", ".join(main.bal.placeholders.slice(0, 12)) + " ...",
 			b.queues[0].size(), b.queues[1].size(), b.levels[0], b.levels[1]]
 	if main.targeting:
-		target_label.text = "Tap up to %d enemies in range (%d picked)" % [
-			int(main.bal.abilities[main.targeting.ability].amount), main.targeting.picked.size()]
+		target_label.text = "Tap an enemy to send the bomber there" if main.targeting.get("send", false) else \
+			"Tap up to %d enemies in range (%d picked)" % [
+				int(main.bal.abilities[main.targeting.ability].amount), main.targeting.picked.size()]
 		if not main.targeting.caster.alive:
 			main.finish_targeting(false)
 	if menu.visible:
@@ -198,6 +199,8 @@ func open_menu(u: Unit) -> void:
 		var btn := _button(a.name, func(): main.request_ability(u, id))
 		menu_box.add_child(btn)
 		menu_rows.append([btn, "ability", id])
+	if u.type == "bomber" and u.alive:
+		menu_box.add_child(_button("Send to an enemy", func(): main.start_send(u)))
 	var up := _button("", func(): main.request(main.battle.upgrade(u.side, u.type)))
 	menu_box.add_child(up)
 	menu_rows.append([up, "upgrade", ""])
