@@ -4,8 +4,8 @@ mine_offset,12,1,distance from a base to its gold mine
 spawn_offset,2,1,new units appear this far in front of their base
 starting_gold,1000,1,gold each side starts with
 digs_per_trip,5,0,digs before a worker walks home to empty the bag
-gold_per_dig,1,0,gold put in the bag per dig
-gold_per_dig_per_upgrade,1,0,extra gold per dig for each worker upgrade level
+gold_per_dig,5,0,gold put in the bag per dig
+gold_per_dig_per_upgrade,5,0,extra gold per dig for each worker upgrade level
 dig_time,1.0,1,seconds per dig
 upgrade_start_cost,2000,0,price of the first upgrade level
 upgrade_cost_step,500,0,price increase per level

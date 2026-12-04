@@ -182,7 +182,7 @@ func test_worker_trip_brings_digs_times_gold() -> void:
 	var trip: float = (b.bal.cfg.mine_offset - b.bal.cfg.spawn_offset) / b.bal.units.worker.move_speed \
 		+ b.bal.cfg.digs_per_trip * b.bal.cfg.dig_time + b.bal.cfg.mine_offset / b.bal.units.worker.move_speed
 	run(b, trip + 0.5)
-	check(b.gold[0] == 5, "5 digs x 1 gold, got %d" % b.gold[0])
+	check(b.gold[0] == 25, "5 digs x 5 gold, got %d" % b.gold[0])
 	check(w.state == "to_mine", "walks back to the mine")
 
 
