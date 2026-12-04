@@ -1,8 +1,11 @@
 extends Node3D
 ## Test arena: buy any of the 7 fruit units. The enemy side is played by EnemyAI, or by hand with its
 ## buy buttons when enemy_ai is off. Right double click (or long press) on a unit opens its menu:
-## abilities, building walls and towers, upgrades. Destroying a castle ends the match.
+## abilities, building walls and towers, upgrades. Destroying a castle ends the round; a match is best of
+## three (design/game-brief.md).
 ## Layout, UI and buy buttons live in test_areana.tscn. Rules come from Battle, numbers from data/*.csv.
+
+const ROUNDS_TO_WIN := 2  ## round wins that decide the match
 
 ## Which scene draws each unit type (units.csv id -> scene). Set in the Inspector.
 @export var unit_scenes := {}
@@ -58,7 +61,8 @@ var _training := [[], []]  ## per side, in queue order: {entry, view, timer} for
 var _next_number := {}     ## Unit -> time (s) its next number may show
 var _ai: EnemyAI
 var _playing := false      ## the battle runs only between Play and the end of the match
-static var _skip_start_once := false  ## Play Again reloads the scene straight into a new match
+static var _skip_start_once := false  ## Next Round and Play Again reload the scene straight into a fight
+static var _rounds_won: Array[int] = [0, 0]  ## per side; static so it survives the reload between rounds
 var _menu_unit: Unit       ## whose menu is open, or null
 var _press_at := -1.0      ## when the current left press / touch started, -1 when none
 var _press_pos := Vector2.ZERO
@@ -488,22 +492,38 @@ func start_match() -> void:
 	_playing = true
 
 
-## Called by the end screen: a fresh match, skipping the start screen.
-func play_again() -> void:
+## Called by the between-rounds screen: a fresh battle with the round tally kept, skipping the start screen.
+func next_round() -> void:
 	_skip_start_once = true
 	get_tree().reload_current_scene()
 
 
-## Called by the end screen: back to the start screen.
+## Called by the end screen: a new match at 0-0, skipping the start screen.
+func play_again() -> void:
+	_rounds_won.fill(0)
+	next_round()
+
+
+## Called by the end screen: back to the start screen, with the round tally cleared.
 func main_menu() -> void:
+	_rounds_won.fill(0)
 	get_tree().reload_current_scene()
 
 
 func _on_side_lost(side: int) -> void:
 	_stop_targeting()
 	close_menu()
-	%ResultLabel.text = "You win!" if side == 1 else "Defeat"
+	var round_winner := 1 - side
+	_rounds_won[round_winner] += 1
+	var decided := _rounds_won[round_winner] >= ROUNDS_TO_WIN
+	if decided:
+		%ResultLabel.text = "You win!" if side == 1 else "Defeat"
+	else:
+		%ResultLabel.text = "You win the round!" if side == 1 else "Enemy wins the round"
 	%ResultDetail.text = "The enemy castle has fallen." if side == 1 else "Your castle has fallen."
+	%NextRoundButton.visible = not decided
+	%PlayAgainButton.visible = decided
+	%MenuButton.visible = decided
 	get_tree().create_timer(end_screen_delay).timeout.connect(%EndScreen.show)
 
 

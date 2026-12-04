@@ -1038,7 +1038,18 @@ theme_override_font_sizes/font_size = 22
 text = ""
 horizontal_alignment = 1
 
+[node name="NextRoundButton" type="Button" parent="CanvasLayer/Control/EndScreen/Center/Box"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(260, 64)
+layout_mode = 2
+size_flags_horizontal = 4
+focus_mode = 0
+theme_override_font_sizes/font_size = 28
+text = "Next Round"
+
 [node name="PlayAgainButton" type="Button" parent="CanvasLayer/Control/EndScreen/Center/Box"]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(260, 64)
 layout_mode = 2
 size_flags_horizontal = 4
@@ -1047,6 +1058,7 @@ theme_override_font_sizes/font_size = 28
 text = "Play Again"
 
 [node name="MenuButton" type="Button" parent="CanvasLayer/Control/EndScreen/Center/Box"]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(260, 64)
 layout_mode = 2
 size_flags_horizontal = 4
@@ -1058,5 +1070,6 @@ text = "Main Menu"
 
 [connection signal="pressed" from="CanvasLayer/Control/AbilityMenu/List/Close" to="." method="close_menu"]
 [connection signal="pressed" from="CanvasLayer/Control/StartScreen/Center/Box/PlayButton" to="." method="start_match"]
+[connection signal="pressed" from="CanvasLayer/Control/EndScreen/Center/Box/NextRoundButton" to="." method="next_round"]
 [connection signal="pressed" from="CanvasLayer/Control/EndScreen/Center/Box/PlayAgainButton" to="." method="play_again"]
 [connection signal="pressed" from="CanvasLayer/Control/EndScreen/Center/Box/MenuButton" to="." method="main_menu"]
