@@ -14,6 +14,6 @@
 |---|-------|------|--------|-----|
 | 001 | Restore 5 gold per dig | Config/Data | Complete | N/A |
 | 002 | Best-of-three match | Integration | Complete | N/A |
-| 003 | Round score | UI | Ready | N/A |
+| 003 | Round score | UI | Complete | N/A |
 | 004 | Levels with a harder computer | Logic | Ready | N/A |
 | 005 | Play in Discord on PC | Integration | Ready | N/A |

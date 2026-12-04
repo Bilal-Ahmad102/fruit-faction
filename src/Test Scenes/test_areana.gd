@@ -72,6 +72,7 @@ var _targets: Array[Unit] = []
 
 
 func _ready() -> void:
+	_show_score()
 	var bal := Balance.load_dir("res://data")
 	if not bal.errors.is_empty():
 		_show_message("Balance data has errors:\n" + "\n".join(bal.errors), 0.0)
@@ -515,6 +516,7 @@ func _on_side_lost(side: int) -> void:
 	close_menu()
 	var round_winner := 1 - side
 	_rounds_won[round_winner] += 1
+	_show_score()
 	var decided := _rounds_won[round_winner] >= ROUNDS_TO_WIN
 	if decided:
 		%ResultLabel.text = "You win!" if side == 1 else "Defeat"
@@ -525,6 +527,13 @@ func _on_side_lost(side: int) -> void:
 	%PlayAgainButton.visible = decided
 	%MenuButton.visible = decided
 	get_tree().create_timer(end_screen_delay).timeout.connect(%EndScreen.show)
+
+
+## Writes the rounds won by each side to the HUD and to the between-rounds / end screen.
+func _show_score() -> void:
+	var text := "You %d – %d Enemy" % _rounds_won
+	%Score.text = text
+	%EndScore.text = text
 
 
 func _show_message(text: String, seconds := 2.0) -> void:
