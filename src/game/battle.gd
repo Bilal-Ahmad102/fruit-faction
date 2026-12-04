@@ -20,6 +20,7 @@ var units: Array[Unit] = []
 var projectiles: Array[Dictionary] = []
 var gold := [0, 0]
 var queues := [[], []]      ## per side, FIFO of {type, left}
+var dig_bonus := [0, 0]     ## per side, extra gold per dig (a harder computer level)
 var levels := [{}, {}]      ## per side, unit type -> upgrade level
 var castles := [null, null]  ## per side, its castle Unit once place_castles() ran
 var winner := -1             ## side that won, or -1 while the fight goes on
@@ -472,7 +473,7 @@ func _tick_worker(u: Unit, dt: float) -> void:
 		"dig":
 			u.work_timer -= dt
 			if u.work_timer <= 0.0:
-				u.bag += bal.cfg.gold_per_dig + level(u) * bal.cfg.gold_per_dig_per_upgrade
+				u.bag += bal.cfg.gold_per_dig + level(u) * bal.cfg.gold_per_dig_per_upgrade + dig_bonus[u.side]
 				u.digs += 1
 				u.work_timer = bal.cfg.dig_time
 				if u.digs >= bal.cfg.digs_per_trip:

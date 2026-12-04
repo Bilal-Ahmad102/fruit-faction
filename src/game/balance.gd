@@ -3,7 +3,7 @@ extends RefCounted
 ## Every gameplay number, loaded from data/*.csv and checked on start (build plan 5.1).
 ## A bad value stops the game with file, line, column and reason. Nothing is guessed.
 
-const FILES := ["units", "abilities", "structures", "config"]
+const FILES := ["units", "abilities", "structures", "config", "levels"]
 
 const ROLES := ["worker", "melee", "ranged", "healer", "bomber", "caster"]
 const KINDS := ["buff", "projectile", "passive_heal", "passive_explode", "clone", "area_poison", "area_damage", "mind_control", "build"]
@@ -30,6 +30,12 @@ const SCHEMA := {
 		"range": ["float", 0.0, 100.0], "build_time": ["float", 0.0, 600.0], "max_per_side": ["int", 0, 1000],
 		"placeholders": ["str"], "notes": ["str"],
 	},
+	"levels": {
+		"id": ["id"], "ai_think_interval": CONFIG["ai_think_interval"], "ai_workers": CONFIG["ai_workers"],
+		"ai_max_queue": CONFIG["ai_max_queue"], "ai_towers": CONFIG["ai_towers"], "ai_upgrade_gold": CONFIG["ai_upgrade_gold"],
+		"ai_gold_per_dig_bonus": CONFIG["gold_per_dig"],  # extra gold the computer's workers get per dig
+		"placeholders": ["str"], "notes": ["str"],
+	},
 }
 
 # config.csv keys -> [type, min, max]
@@ -50,6 +56,7 @@ var units := {}
 var abilities := {}
 var structures := {}
 var cfg := {}
+var levels := {}  ## "1", "2", ... -> that level's ai_* settings for the computer
 var errors: PackedStringArray = []
 var placeholders: PackedStringArray = []  # "file:row:column" of every working value
 var fingerprint := ""
@@ -78,6 +85,7 @@ static func parse(texts: Dictionary) -> Balance:
 			bal.set(f, bal._read_table(f, rows))
 	if bal.errors.is_empty():
 		bal._check_refs()
+		bal._check_levels()
 	return bal
 
 
@@ -193,3 +201,9 @@ func _check_refs() -> void:
 		for s in abilities[id].structure:
 			if not structures.has(s):
 				errors.append("abilities.csv, %s: structure \"%s\" does not exist in structures.csv" % [id, s])
+
+
+func _check_levels() -> void:
+	var ids := levels.keys()
+	if ids.is_empty() or ids != range(1, ids.size() + 1).map(func(i): return str(i)):
+		errors.append("levels.csv: ids must be 1, 2, 3 ... in order, got \"%s\"" % ", ".join(ids))

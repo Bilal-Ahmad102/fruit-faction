@@ -2,7 +2,7 @@ extends Node3D
 ## Test arena: buy any of the 7 fruit units. The enemy side is played by EnemyAI, or by hand with its
 ## buy buttons when enemy_ai is off. Right double click (or long press) on a unit opens its menu:
 ## abilities, building walls and towers, upgrades. Destroying a castle ends the round; a match is best of
-## three (design/game-brief.md).
+## three (design/game-brief.md). Winning a match moves to the next level's computer (data/levels.csv).
 ## Layout, UI and buy buttons live in test_areana.tscn. Rules come from Battle, numbers from data/*.csv.
 
 const ROUNDS_TO_WIN := 2  ## round wins that decide the match
@@ -63,6 +63,7 @@ var _ai: EnemyAI
 var _playing := false      ## the battle runs only between Play and the end of the match
 static var _skip_start_once := false  ## Next Round and Play Again reload the scene straight into a fight
 static var _rounds_won: Array[int] = [0, 0]  ## per side; static so it survives the reload between rounds
+static var _level := 1     ## the computer's level; static, not saved: back to 1 when the game is closed
 var _menu_unit: Unit       ## whose menu is open, or null
 var _press_at := -1.0      ## when the current left press / touch started, -1 when none
 var _press_pos := Vector2.ZERO
@@ -94,8 +95,10 @@ func _ready() -> void:
 	battle.projectile_removed.connect(_on_shot_removed)
 	battle.effect.connect(_on_effect)
 	battle.place_castles()
+	%Level.text = "Level %d" % _level
 	if enemy_ai:
-		_ai = EnemyAI.new(battle, 1, randi())
+		_ai = EnemyAI.new(battle, 1, randi(), bal.levels[str(_level)])
+		battle.dig_bonus[1] = bal.levels[str(_level)].ai_gold_per_dig_bonus
 	for n in $CanvasLayer/Control/HBoxContainer.get_children():
 		if n.name.begins_with("Enemy"):  # the computer buys for the enemy
 			n.visible = not enemy_ai
@@ -519,6 +522,8 @@ func _on_side_lost(side: int) -> void:
 	_show_score()
 	var decided := _rounds_won[round_winner] >= ROUNDS_TO_WIN
 	if decided:
+		if round_winner == 0:  # the next match is one level up; the last level repeats
+			_level = mini(_level + 1, battle.bal.levels.size())
 		%ResultLabel.text = "You win!" if side == 1 else "Defeat"
 	else:
 		%ResultLabel.text = "You win the round!" if side == 1 else "Enemy wins the round"

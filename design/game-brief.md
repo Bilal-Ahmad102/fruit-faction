@@ -55,7 +55,7 @@ Destroy the enemy castle to win a round; you lose it if yours falls. A match is 
 - [x] Web build for phones
 - [x] 5 gold per dig
 - [x] Three rounds
-- [ ] Levels
+- [x] Levels
 - [x] Score
 - [ ] Playable in Discord on PC
 
