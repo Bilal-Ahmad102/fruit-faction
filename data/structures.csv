@@ -1,0 +1,4 @@
+id,name,cost,health,damage,range,build_time,max_per_side,placeholders,notes
+wall,Wall,2500,150,0,0,5,20,build_time|max_per_side,blocks enemy walking. Own units pass through the door. Shots fly over
+tower,Archer Tower,2000,150,10,15,5,20,build_time,fires the next arrow just before the last one lands. Range 15 ft
+castle,Castle,0,1000,0,0,0,1,health,each side's base. Destroy the enemy castle to win

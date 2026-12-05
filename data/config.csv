@@ -1,0 +1,26 @@
+key,value,placeholder,note
+lane_length,100,1,lane length in feet (1 lane unit = 1 foot)
+mine_offset,12,1,distance from a base to its gold mine
+spawn_offset,2,1,new units appear this far in front of their base
+starting_gold,1000,1,gold each side starts with
+digs_per_trip,5,0,digs before a worker walks home to empty the bag
+gold_per_dig,5,0,gold put in the bag per dig
+gold_per_dig_per_upgrade,5,0,extra gold per dig for each worker upgrade level
+dig_time,1.0,1,seconds per dig
+upgrade_start_cost,2000,0,price of the first upgrade level
+upgrade_cost_step,500,0,price increase per level
+upgrade_max_level,20,0,max upgrade levels per unit type
+upgrade_damage_per_level,2,0,flat damage added per upgrade level
+ability_bonus_pct,5,0,percent added to unit damage by damaging abilities (applied once)
+army_limit,140,0,max units per side (training + alive + dying): 7 unit types x 20 each, so only the per-type cap binds
+per_type_limit,20,0,max units of one type per side
+projectile_speed,20,1,feet per second for arrows and bananas
+tower_lead,0.9,1,tower fires again at this fraction of the last arrow's flight time
+wall_gap,0.5,1,enemies stop this far in front of a wall
+lane_spread,2.4,0,visual sideways spread of a crowd (never affects range)
+healer_gap,2,1,a healer stays this far behind the frontmost fighter on its side (no fighters: it waits at home)
+ai_think_interval,1.0,1,the computer opponent decides what to do this often (seconds)
+ai_workers,4,1,workers the computer keeps mining before it trains fighters
+ai_max_queue,2,1,most fruits the computer keeps in training at once
+ai_towers,1,1,archer towers the computer builds once it can spare the gold
+ai_upgrade_gold,4000,1,the computer buys an upgrade only while it has at least this much gold

@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[sub_resource type="SphereMesh" id="Sphere_core"]
+radius = 0.12
+height = 0.24
+radial_segments = 12
+rings = 6
+
+[sub_resource type="StandardMaterial3D" id="Mat_core"]
+shading_mode = 0
+albedo_color = Color(1, 0.55, 0.8, 1)
+
+[sub_resource type="SphereMesh" id="Sphere_glow"]
+radius = 0.26
+height = 0.52
+radial_segments = 12
+rings = 6
+
+[sub_resource type="StandardMaterial3D" id="Mat_glow"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+albedo_color = Color(0.95, 0.2, 0.55, 0.45)
+
+[node name="SpellBolt" type="Node3D"]
+
+[node name="Core" type="MeshInstance3D" parent="."]
+mesh = SubResource("Sphere_core")
+surface_material_override/0 = SubResource("Mat_core")
+
+[node name="Glow" type="MeshInstance3D" parent="."]
+mesh = SubResource("Sphere_glow")
+surface_material_override/0 = SubResource("Mat_glow")

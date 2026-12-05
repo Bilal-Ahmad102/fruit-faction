@@ -1,0 +1,4 @@
+id,ai_think_interval,ai_workers,ai_max_queue,ai_towers,ai_upgrade_gold,ai_gold_per_dig_bonus,placeholders,notes
+1,1.0,4,2,1,4000,0,ai_think_interval|ai_workers|ai_max_queue|ai_towers|ai_upgrade_gold,same as config.csv
+2,0.6,4,2,2,4000,7,ai_think_interval|ai_towers|ai_gold_per_dig_bonus,-
+3,0.3,4,2,3,4000,20,ai_think_interval|ai_towers|ai_gold_per_dig_bonus,-

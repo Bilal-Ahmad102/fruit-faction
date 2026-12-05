@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/game/units/explosion.gd" id="1_fx"]
+
+[sub_resource type="SphereMesh" id="Sphere_flash"]
+radial_segments = 24
+rings = 12
+
+[sub_resource type="StandardMaterial3D" id="Mat_flash"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.6, 0.15, 0.55)
+
+[sub_resource type="StandardMaterial3D" id="Mat_juice"]
+albedo_color = Color(1, 0.55, 0.1, 1)
+emission_enabled = true
+emission = Color(0.6, 0.25, 0, 1)
+
+[sub_resource type="SphereMesh" id="Sphere_drop"]
+material = SubResource("Mat_juice")
+radius = 0.08
+height = 0.16
+radial_segments = 6
+rings = 3
+
+[node name="Explosion" type="Node3D"]
+script = ExtResource("1_fx")
+
+[node name="Flash" type="MeshInstance3D" parent="."]
+mesh = SubResource("Sphere_flash")
+surface_material_override/0 = SubResource("Mat_flash")
+
+[node name="Juice" type="CPUParticles3D" parent="."]
+emitting = false
+amount = 40
+one_shot = true
+explosiveness = 1.0
+mesh = SubResource("Sphere_drop")
+direction = Vector3(0, 1, 0)
+spread = 75.0
+initial_velocity_min = 3.0
+initial_velocity_max = 6.5
+scale_amount_min = 0.6
+scale_amount_max = 1.5

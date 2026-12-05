@@ -1,0 +1,1112 @@
+[gd_scene format=3 uid="uid://c2m68jq11wujs"]
+
+[ext_resource type="Texture2D" uid="uid://vfi85jg746wh" path="res://addons/godot-prototype-texture/PNG/checker_512x512/checker_black_512x512.png" id="1_0o0gf"]
+[ext_resource type="Script" uid="uid://byfveps0l7t2g" path="res://src/Test Scenes/test_areana.gd" id="1_ir3s7"]
+[ext_resource type="Texture2D" uid="uid://pvjts5v7xqee" path="res://addons/godot-prototype-texture/PNG/checker_512x512/checker_yellow_512x512.png" id="3_w8tqs"]
+[ext_resource type="Script" path="res://src/ui/buy_button.gd" id="4_buy"]
+[ext_resource type="PackedScene" path="res://src/game/units/worker.tscn" id="5_worker"]
+[ext_resource type="PackedScene" path="res://src/game/units/twin_blader.tscn" id="6_blader"]
+[ext_resource type="PackedScene" path="res://src/game/units/health_bar.tscn" id="7_bar"]
+[ext_resource type="PackedScene" path="res://src/game/units/damage_number.tscn" id="8_num"]
+[ext_resource type="PackedScene" path="res://src/game/units/archer.tscn" id="9_archer"]
+[ext_resource type="PackedScene" path="res://src/game/units/arrow.tscn" id="10_arrow"]
+[ext_resource type="PackedScene" path="res://src/game/units/bomber.tscn" id="11_bomber"]
+[ext_resource type="PackedScene" path="res://src/game/units/explosion.tscn" id="12_boom"]
+[ext_resource type="PackedScene" path="res://src/game/units/training_timer.tscn" id="13_timer"]
+[ext_resource type="PackedScene" path="res://src/game/units/spell_caster.tscn" id="14_caster"]
+[ext_resource type="PackedScene" path="res://src/game/units/spell_bolt.tscn" id="15_bolt"]
+[ext_resource type="PackedScene" path="res://src/game/units/healer.tscn" id="16_healer"]
+[ext_resource type="PackedScene" path="res://src/game/units/cloner.tscn" id="17_cloner"]
+[ext_resource type="PackedScene" path="res://src/game/units/wall.tscn" id="18_wall"]
+[ext_resource type="PackedScene" path="res://src/game/units/tower.tscn" id="19_tower"]
+[ext_resource type="PackedScene" path="res://src/game/units/banana.tscn" id="20_banana"]
+[ext_resource type="PackedScene" path="res://src/game/units/poison_cloud.tscn" id="21_poison"]
+[ext_resource type="PackedScene" path="res://src/game/units/meteor_blast.tscn" id="22_meteor"]
+[ext_resource type="PackedScene" path="res://src/game/units/mind_control_flash.tscn" id="23_mind"]
+[ext_resource type="PackedScene" path="res://src/game/units/clone_puff.tscn" id="24_clone"]
+[ext_resource type="Script" path="res://src/ui/ability_button.gd" id="25_ability"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ir3s7"]
+albedo_texture = ExtResource("1_0o0gf")
+uv1_triplanar = true
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pbbxv"]
+albedo_texture = ExtResource("3_w8tqs")
+metallic = 1.0
+emission_enabled = true
+emission = Color(0.67403173, 0.5216483, 0.066572756, 1)
+uv1_triplanar = true
+
+[sub_resource type="ProceduralSkyMaterial" id="Sky_mat"]
+sky_horizon_color = Color(0.66, 0.78, 0.88, 1)
+ground_horizon_color = Color(0.66, 0.78, 0.88, 1)
+
+[sub_resource type="Sky" id="Sky_res"]
+sky_material = SubResource("Sky_mat")
+
+[sub_resource type="Environment" id="Env_res"]
+background_mode = 2
+sky = SubResource("Sky_res")
+ambient_light_source = 3
+ambient_light_energy = 0.5
+tonemap_mode = 2
+
+[node name="test_areana" type="Node3D" unique_id=1664140330]
+script = ExtResource("1_ir3s7")
+unit_scenes = {
+"archer": ExtResource("9_archer"),
+"bomber": ExtResource("11_bomber"),
+"cloner": ExtResource("17_cloner"),
+"healer": ExtResource("16_healer"),
+"tower": ExtResource("19_tower"),
+"wall": ExtResource("18_wall"),
+"spell_caster": ExtResource("14_caster"),
+"twin_blader": ExtResource("6_blader"),
+"worker": ExtResource("5_worker")
+}
+projectile_scenes = {
+"arrow": ExtResource("10_arrow"),
+"banana": ExtResource("20_banana"),
+"spell": ExtResource("15_bolt")
+}
+effect_scenes = {
+"clone": ExtResource("24_clone"),
+"explode": ExtResource("12_boom"),
+"meteor_shower": ExtResource("22_meteor"),
+"mind_control": ExtResource("23_mind"),
+"poison": ExtResource("21_poison")
+}
+training_timer_scene = ExtResource("13_timer")
+damage_number_scene = ExtResource("8_num")
+
+[node name="floor" type="CSGBox3D" parent="." unique_id=626229496]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+use_collision = true
+size = Vector3(200, 1, 50)
+material = SubResource("StandardMaterial3D_ir3s7")
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=1132595997]
+transform = Transform3D(1, 0, 0, 0, 0.8372903, 0.5467586, 0, -0.5467586, 0.8372903, 0, 10, 22)
+
+[node name="base_1" type="CSGBox3D" parent="." unique_id=223862373]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, -15, 1.2, 9)
+use_collision = true
+size = Vector3(2, 5, 8)
+
+[node name="CSGBox3D" type="CSGBox3D" parent="base_1" unique_id=895610803]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.012542248, 2.9952893, 2.737703)
+size = Vector3(2, 1, 2.5048828)
+
+[node name="CSGBox3D2" type="CSGBox3D" parent="base_1" unique_id=581185951]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.012542248, 2.9952893, -2.7331288)
+size = Vector3(2, 1, 2.5048828)
+
+[node name="CSGBox3D9" type="CSGBox3D" parent="base_1" unique_id=366462319]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.012542248, 4.56844, 0.0007967353)
+size = Vector3(2, 4.1463013, 2.9475098)
+
+[node name="CSGBox3D13" type="CSGBox3D" parent="base_1" unique_id=869438586]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.012542248, -0.4649868, 0.0007967353)
+operation = 2
+size = Vector3(2, 4.1463013, 2.9475098)
+
+[node name="CSGBox3D3" type="CSGBox3D" parent="base_1" unique_id=1847792592]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.012542248, 3.9835901, -1.7966053)
+size = Vector3(2, 1, 0.63183594)
+
+[node name="CSGBox3D4" type="CSGBox3D" parent="base_1" unique_id=879720155]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.012542248, 3.9835901, -2.7645273)
+size = Vector3(2, 1, 0.63183594)
+
+[node name="CSGBox3D5" type="CSGBox3D" parent="base_1" unique_id=860146498]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.012542248, 3.9835901, -3.6815062)
+size = Vector3(2, 1, 0.63183594)
+
+[node name="CSGBox3D6" type="CSGBox3D" parent="base_1" unique_id=1282196424]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.012542248, 3.9835901, 3.6741064)
+size = Vector3(2, 1, 0.63183594)
+
+[node name="CSGBox3D15" type="CSGBox3D" parent="base_1" unique_id=2058748052]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.491583, 3.9835901, 3.6741064)
+size = Vector3(1.0301514, 1, 0.63183594)
+
+[node name="CSGBox3D16" type="CSGBox3D" parent="base_1" unique_id=1095538692]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.133696, 3.9835901, 3.6741064)
+size = Vector3(1.0301514, 1, 0.63183594)
+
+[node name="CSGBox3D17" type="CSGBox3D" parent="base_1" unique_id=1810918779]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.586408, 3.9835901, 3.6741064)
+size = Vector3(1.0301514, 1, 0.63183594)
+
+[node name="CSGBox3D18" type="CSGBox3D" parent="base_1" unique_id=293061534]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.904052, 3.9835901, 3.6741064)
+size = Vector3(1.0301514, 1, 0.63183594)
+
+[node name="CSGBox3D19" type="CSGBox3D" parent="base_1" unique_id=225669087]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5303252, 3.9835901, 3.6741064)
+size = Vector3(1.0301514, 1, 0.63183594)
+
+[node name="CSGBox3D20" type="CSGBox3D" parent="base_1" unique_id=1231794484]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9594026, 3.9835901, 3.6741064)
+size = Vector3(1.0301514, 1, 0.63183594)
+
+[node name="CSGBox3D21" type="CSGBox3D" parent="base_1" unique_id=1285861833]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.491583, 3.9835901, -3.718776)
+size = Vector3(1.0301514, 1, 0.63183594)
+
+[node name="CSGBox3D22" type="CSGBox3D" parent="base_1" unique_id=719591051]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.133696, 3.9835901, -3.718776)
+size = Vector3(1.0301514, 1, 0.63183594)
+
+[node name="CSGBox3D23" type="CSGBox3D" parent="base_1" unique_id=1316402861]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.586408, 3.9835901, -3.718776)
+size = Vector3(1.0301514, 1, 0.63183594)
+
+[node name="CSGBox3D24" type="CSGBox3D" parent="base_1" unique_id=843335115]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.904052, 3.9835901, -3.718776)
+size = Vector3(1.0301514, 1, 0.63183594)
+
+[node name="CSGBox3D25" type="CSGBox3D" parent="base_1" unique_id=608593097]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5303252, 3.9835901, -3.718776)
+size = Vector3(1.0301514, 1, 0.63183594)
+
+[node name="CSGBox3D26" type="CSGBox3D" parent="base_1" unique_id=1776702809]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9594026, 3.9835901, -3.718776)
+size = Vector3(1.0301514, 1, 0.63183594)
+
+[node name="CSGBox3D7" type="CSGBox3D" parent="base_1" unique_id=2068794633]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.012542248, 3.9835901, 2.7061844)
+size = Vector3(2, 1, 0.63183594)
+
+[node name="CSGBox3D8" type="CSGBox3D" parent="base_1" unique_id=1550805831]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.012542248, 3.9835901, 1.7892056)
+size = Vector3(2, 1, 0.63183594)
+
+[node name="CSGBox3D10" type="CSGBox3D" parent="base_1" unique_id=1707211464]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.012542248, 7.1500745, 1.1404271)
+size = Vector3(2, 1, 0.63183594)
+
+[node name="CSGBox3D11" type="CSGBox3D" parent="base_1" unique_id=1142677885]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.012542248, 7.1500745, -0.05866629)
+size = Vector3(2, 1, 0.63183594)
+
+[node name="CSGBox3D12" type="CSGBox3D" parent="base_1" unique_id=1813370319]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.012542248, 7.1500745, -1.1338149)
+size = Vector3(2, 1, 0.63183594)
+
+[node name="CSGBox3D14" type="CSGBox3D" parent="base_1" unique_id=1540026106]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.7408447, 0.47631836, -0.020496368)
+size = Vector3(10.481689, 6.067871, 8.04084)
+
+[node name="base_2" type="CSGBox3D" parent="." unique_id=1481761235]
+transform = Transform3D(-0.5, 0, 7.54979e-08, 0, 0.5, 0, -7.54979e-08, 0, -0.5, 15, 1.2, 9)
+use_collision = true
+size = Vector3(2, 5, 8)
+
+[node name="CSGBox3D" type="CSGBox3D" parent="base_2" unique_id=1137303452]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.012542248, 2.9952893, 2.737703)
+size = Vector3(2, 1, 2.5048828)
+
+[node name="CSGBox3D2" type="CSGBox3D" parent="base_2" unique_id=1121755396]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.012542248, 2.9952893, -2.7331288)
+size = Vector3(2, 1, 2.5048828)
+
+[node name="CSGBox3D9" type="CSGBox3D" parent="base_2" unique_id=1329414857]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.012542248, 4.56844, 0.0007967353)
+size = Vector3(2, 4.1463013, 2.9475098)
+
+[node name="CSGBox3D13" type="CSGBox3D" parent="base_2" unique_id=1801671246]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.012542248, -0.4649868, 0.0007967353)
+operation = 2
+size = Vector3(2, 4.1463013, 2.9475098)
+
+[node name="CSGBox3D3" type="CSGBox3D" parent="base_2" unique_id=70220384]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.012542248, 3.9835901, -1.7966053)
+size = Vector3(2, 1, 0.63183594)
+
+[node name="CSGBox3D4" type="CSGBox3D" parent="base_2" unique_id=809330563]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.012542248, 3.9835901, -2.7645273)
+size = Vector3(2, 1, 0.63183594)
+
+[node name="CSGBox3D5" type="CSGBox3D" parent="base_2" unique_id=1763457894]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.012542248, 3.9835901, -3.6815062)
+size = Vector3(2, 1, 0.63183594)
+
+[node name="CSGBox3D6" type="CSGBox3D" parent="base_2" unique_id=1008994018]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.012542248, 3.9835901, 3.6741064)
+size = Vector3(2, 1, 0.63183594)
+
+[node name="CSGBox3D15" type="CSGBox3D" parent="base_2" unique_id=808817508]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.491583, 3.9835901, 3.6741064)
+size = Vector3(1.0301514, 1, 0.63183594)
+
+[node name="CSGBox3D16" type="CSGBox3D" parent="base_2" unique_id=1850067073]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.133696, 3.9835901, 3.6741064)
+size = Vector3(1.0301514, 1, 0.63183594)
+
+[node name="CSGBox3D17" type="CSGBox3D" parent="base_2" unique_id=59089111]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.586408, 3.9835901, 3.6741064)
+size = Vector3(1.0301514, 1, 0.63183594)
+
+[node name="CSGBox3D18" type="CSGBox3D" parent="base_2" unique_id=240266458]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.904052, 3.9835901, 3.6741064)
+size = Vector3(1.0301514, 1, 0.63183594)
+
+[node name="CSGBox3D19" type="CSGBox3D" parent="base_2" unique_id=2033918834]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5303252, 3.9835901, 3.6741064)
+size = Vector3(1.0301514, 1, 0.63183594)
+
+[node name="CSGBox3D20" type="CSGBox3D" parent="base_2" unique_id=2133770747]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9594026, 3.9835901, 3.6741064)
+size = Vector3(1.0301514, 1, 0.63183594)
+
+[node name="CSGBox3D21" type="CSGBox3D" parent="base_2" unique_id=772482869]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.491583, 3.9835901, -3.718776)
+size = Vector3(1.0301514, 1, 0.63183594)
+
+[node name="CSGBox3D22" type="CSGBox3D" parent="base_2" unique_id=1805462885]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.133696, 3.9835901, -3.718776)
+size = Vector3(1.0301514, 1, 0.63183594)
+
+[node name="CSGBox3D23" type="CSGBox3D" parent="base_2" unique_id=713412505]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.586408, 3.9835901, -3.718776)
+size = Vector3(1.0301514, 1, 0.63183594)
+
+[node name="CSGBox3D24" type="CSGBox3D" parent="base_2" unique_id=1070952774]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.904052, 3.9835901, -3.718776)
+size = Vector3(1.0301514, 1, 0.63183594)
+
+[node name="CSGBox3D25" type="CSGBox3D" parent="base_2" unique_id=770008864]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5303252, 3.9835901, -3.718776)
+size = Vector3(1.0301514, 1, 0.63183594)
+
+[node name="CSGBox3D26" type="CSGBox3D" parent="base_2" unique_id=971431066]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9594026, 3.9835901, -3.718776)
+size = Vector3(1.0301514, 1, 0.63183594)
+
+[node name="CSGBox3D7" type="CSGBox3D" parent="base_2" unique_id=85567032]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.012542248, 3.9835901, 2.7061844)
+size = Vector3(2, 1, 0.63183594)
+
+[node name="CSGBox3D8" type="CSGBox3D" parent="base_2" unique_id=1865465167]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.012542248, 3.9835901, 1.7892056)
+size = Vector3(2, 1, 0.63183594)
+
+[node name="CSGBox3D10" type="CSGBox3D" parent="base_2" unique_id=692887702]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.012542248, 7.1500745, 1.1404271)
+size = Vector3(2, 1, 0.63183594)
+
+[node name="CSGBox3D11" type="CSGBox3D" parent="base_2" unique_id=976733604]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.012542248, 7.1500745, -0.05866629)
+size = Vector3(2, 1, 0.63183594)
+
+[node name="CSGBox3D12" type="CSGBox3D" parent="base_2" unique_id=1708698933]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.012542248, 7.1500745, -1.1338149)
+size = Vector3(2, 1, 0.63183594)
+
+[node name="CSGBox3D14" type="CSGBox3D" parent="base_2" unique_id=1729235529]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.7408447, 0.47631836, -0.020496368)
+size = Vector3(10.481689, 6.067871, 8.04084)
+
+[node name="mine" type="CSGSphere3D" parent="." unique_id=1052723674]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.536743e-07, 9.453)
+rings = 10
+material = SubResource("StandardMaterial3D_pbbxv")
+
+[node name="mine2" type="CSGSphere3D" parent="mine" unique_id=1426474864]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.055368662, 0, -0.553668)
+rings = 10
+material = SubResource("StandardMaterial3D_pbbxv")
+
+[node name="mine3" type="CSGSphere3D" parent="mine" unique_id=738657642]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.44293582, 0, -0.30451775)
+rings = 10
+material = SubResource("StandardMaterial3D_pbbxv")
+
+[node name="mine4" type="CSGSphere3D" parent="mine" unique_id=171012937]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.74745303, 0, -0.63671875)
+radius = 0.7
+rings = 10
+material = SubResource("StandardMaterial3D_pbbxv")
+
+[node name="mine5" type="CSGSphere3D" parent="mine" unique_id=1053970567]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.49933404, 2.3841858e-07, -1.0618982)
+radius = 0.7
+rings = 10
+material = SubResource("StandardMaterial3D_pbbxv")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env_res")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.25, 0.433, 0, 0.866, 0.5, -0.5, -0.433, 0.75, 0, 12, 0)
+light_energy = 0.6
+shadow_enabled = true
+
+[node name="Lane" type="Node3D" parent="."]
+
+[node name="PlayerBase" type="Marker3D" parent="Lane"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, 9)
+
+[node name="EnemyBase" type="Marker3D" parent="Lane"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, 9)
+
+[node name="PlayerMineSpot" type="Marker3D" parent="Lane"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0, 9)
+
+[node name="EnemyMineSpot" type="Marker3D" parent="Lane"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, 9)
+
+[node name="PlayerTrainingSpot" type="Marker3D" parent="Lane"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.3, 2.96, 9.4)
+
+[node name="EnemyTrainingSpot" type="Marker3D" parent="Lane"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.3, 2.96, 9.4)
+
+[node name="Units" type="Node3D" parent="."]
+
+[node name="Effects" type="Node3D" parent="."]
+
+[node name="CastleBars" type="Node3D" parent="."]
+
+[node name="PlayerCastleBar" parent="CastleBars" instance=ExtResource("7_bar")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -14.5, 5.6, 9)
+
+[node name="EnemyCastleBar" parent="CastleBars" instance=ExtResource("7_bar")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 14.5, 5.6, 9)
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1959902994]
+
+[node name="Control" type="Control" parent="CanvasLayer" unique_id=275865952]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="TopBar" type="HBoxContainer" parent="CanvasLayer/Control"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 16.0
+offset_top = 12.0
+offset_right = -16.0
+offset_bottom = 52.0
+grow_horizontal = 2
+
+[node name="PlayerGold" type="Label" parent="CanvasLayer/Control/TopBar"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 26
+text = "Gold 0   Workers 0"
+
+[node name="Spacer" type="Control" parent="CanvasLayer/Control/TopBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="EnemyGold" type="Label" parent="CanvasLayer/Control/TopBar"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 26
+text = "Enemy gold 0   Workers 0"
+
+[node name="Score" type="Label" parent="CanvasLayer/Control"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_top = 12.0
+grow_horizontal = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 26
+text = "You 0 – 0 Enemy"
+horizontal_alignment = 1
+
+[node name="Level" type="Label" parent="CanvasLayer/Control"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_top = 44.0
+grow_horizontal = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 18
+text = "Level 1"
+horizontal_alignment = 1
+
+[node name="Message" type="Label" parent="CanvasLayer/Control"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_top = 70.0
+grow_horizontal = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+
+[node name="MessageTimer" type="Timer" parent="CanvasLayer/Control"]
+unique_name_in_owner = true
+wait_time = 2.0
+one_shot = true
+
+[node name="HBoxContainer" type="HBoxContainer" parent="CanvasLayer/Control" unique_id=589368897]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = -108.0
+offset_right = -16.0
+offset_bottom = -36.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/separation = 4
+
+[node name="PlayerLabel" type="Label" parent="CanvasLayer/Control/HBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "You"
+
+[node name="PlayerWorker" type="Button" parent="CanvasLayer/Control/HBoxContainer" unique_id=1490140899]
+custom_minimum_size = Vector2(74, 64)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 3
+script = ExtResource("4_buy")
+side = 0
+unit_type = "worker"
+
+[node name="TrainTime" type="Label" parent="CanvasLayer/Control/HBoxContainer/PlayerWorker"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 2.0
+offset_bottom = 22.0
+grow_horizontal = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 13
+text = "Train 5s"
+horizontal_alignment = 1
+
+[node name="PlayerTwinBlader" type="Button" parent="CanvasLayer/Control/HBoxContainer"]
+custom_minimum_size = Vector2(74, 64)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 3
+script = ExtResource("4_buy")
+side = 0
+unit_type = "twin_blader"
+
+[node name="TrainTime" type="Label" parent="CanvasLayer/Control/HBoxContainer/PlayerTwinBlader"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 2.0
+offset_bottom = 22.0
+grow_horizontal = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 13
+text = "Train 5s"
+horizontal_alignment = 1
+
+[node name="PlayerArcher" type="Button" parent="CanvasLayer/Control/HBoxContainer"]
+custom_minimum_size = Vector2(74, 64)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 3
+script = ExtResource("4_buy")
+side = 0
+unit_type = "archer"
+
+[node name="TrainTime" type="Label" parent="CanvasLayer/Control/HBoxContainer/PlayerArcher"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 2.0
+offset_bottom = 22.0
+grow_horizontal = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 13
+text = "Train 5s"
+horizontal_alignment = 1
+
+[node name="PlayerBomber" type="Button" parent="CanvasLayer/Control/HBoxContainer"]
+custom_minimum_size = Vector2(74, 64)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 3
+script = ExtResource("4_buy")
+side = 0
+unit_type = "bomber"
+
+[node name="TrainTime" type="Label" parent="CanvasLayer/Control/HBoxContainer/PlayerBomber"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 2.0
+offset_bottom = 22.0
+grow_horizontal = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 13
+text = "Train 5s"
+horizontal_alignment = 1
+
+[node name="PlayerSpellCaster" type="Button" parent="CanvasLayer/Control/HBoxContainer"]
+custom_minimum_size = Vector2(74, 64)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 3
+script = ExtResource("4_buy")
+side = 0
+unit_type = "spell_caster"
+
+[node name="TrainTime" type="Label" parent="CanvasLayer/Control/HBoxContainer/PlayerSpellCaster"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 2.0
+offset_bottom = 22.0
+grow_horizontal = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 13
+text = "Train 15s"
+horizontal_alignment = 1
+
+[node name="PlayerHealer" type="Button" parent="CanvasLayer/Control/HBoxContainer"]
+custom_minimum_size = Vector2(74, 64)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 3
+script = ExtResource("4_buy")
+side = 0
+unit_type = "healer"
+
+[node name="TrainTime" type="Label" parent="CanvasLayer/Control/HBoxContainer/PlayerHealer"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 2.0
+offset_bottom = 22.0
+grow_horizontal = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 13
+text = "Train 15s"
+horizontal_alignment = 1
+
+[node name="PlayerCloner" type="Button" parent="CanvasLayer/Control/HBoxContainer"]
+custom_minimum_size = Vector2(74, 64)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 3
+script = ExtResource("4_buy")
+side = 0
+unit_type = "cloner"
+
+[node name="TrainTime" type="Label" parent="CanvasLayer/Control/HBoxContainer/PlayerCloner"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 2.0
+offset_bottom = 22.0
+grow_horizontal = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 12
+text = "Train 15s"
+horizontal_alignment = 1
+
+[node name="Spacer" type="Control" parent="CanvasLayer/Control/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="EnemyCloner" type="Button" parent="CanvasLayer/Control/HBoxContainer"]
+custom_minimum_size = Vector2(74, 64)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 3
+script = ExtResource("4_buy")
+side = 1
+unit_type = "cloner"
+
+[node name="TrainTime" type="Label" parent="CanvasLayer/Control/HBoxContainer/EnemyCloner"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 2.0
+offset_bottom = 22.0
+grow_horizontal = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 12
+text = "Train 15s"
+horizontal_alignment = 1
+
+[node name="EnemyHealer" type="Button" parent="CanvasLayer/Control/HBoxContainer"]
+custom_minimum_size = Vector2(74, 64)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 3
+script = ExtResource("4_buy")
+side = 1
+unit_type = "healer"
+
+[node name="TrainTime" type="Label" parent="CanvasLayer/Control/HBoxContainer/EnemyHealer"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 2.0
+offset_bottom = 22.0
+grow_horizontal = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 13
+text = "Train 15s"
+horizontal_alignment = 1
+
+[node name="EnemySpellCaster" type="Button" parent="CanvasLayer/Control/HBoxContainer"]
+custom_minimum_size = Vector2(74, 64)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 3
+script = ExtResource("4_buy")
+side = 1
+unit_type = "spell_caster"
+
+[node name="TrainTime" type="Label" parent="CanvasLayer/Control/HBoxContainer/EnemySpellCaster"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 2.0
+offset_bottom = 22.0
+grow_horizontal = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 13
+text = "Train 15s"
+horizontal_alignment = 1
+
+[node name="EnemyBomber" type="Button" parent="CanvasLayer/Control/HBoxContainer"]
+custom_minimum_size = Vector2(74, 64)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 3
+script = ExtResource("4_buy")
+side = 1
+unit_type = "bomber"
+
+[node name="TrainTime" type="Label" parent="CanvasLayer/Control/HBoxContainer/EnemyBomber"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 2.0
+offset_bottom = 22.0
+grow_horizontal = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 13
+text = "Train 5s"
+horizontal_alignment = 1
+
+[node name="EnemyArcher" type="Button" parent="CanvasLayer/Control/HBoxContainer"]
+custom_minimum_size = Vector2(74, 64)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 3
+script = ExtResource("4_buy")
+side = 1
+unit_type = "archer"
+
+[node name="TrainTime" type="Label" parent="CanvasLayer/Control/HBoxContainer/EnemyArcher"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 2.0
+offset_bottom = 22.0
+grow_horizontal = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 13
+text = "Train 5s"
+horizontal_alignment = 1
+
+[node name="EnemyTwinBlader" type="Button" parent="CanvasLayer/Control/HBoxContainer"]
+custom_minimum_size = Vector2(74, 64)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 3
+script = ExtResource("4_buy")
+side = 1
+unit_type = "twin_blader"
+
+[node name="TrainTime" type="Label" parent="CanvasLayer/Control/HBoxContainer/EnemyTwinBlader"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 2.0
+offset_bottom = 22.0
+grow_horizontal = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 13
+text = "Train 5s"
+horizontal_alignment = 1
+
+[node name="EnemyWorker" type="Button" parent="CanvasLayer/Control/HBoxContainer"]
+custom_minimum_size = Vector2(74, 64)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 3
+script = ExtResource("4_buy")
+side = 1
+unit_type = "worker"
+
+[node name="TrainTime" type="Label" parent="CanvasLayer/Control/HBoxContainer/EnemyWorker"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 2.0
+offset_bottom = 22.0
+grow_horizontal = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 13
+text = "Train 5s"
+horizontal_alignment = 1
+
+[node name="EnemyLabel" type="Label" parent="CanvasLayer/Control/HBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Enemy"
+
+[node name="AbilityMenu" type="PanelContainer" parent="CanvasLayer/Control"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_right = 280.0
+offset_bottom = 120.0
+
+[node name="List" type="VBoxContainer" parent="CanvasLayer/Control/AbilityMenu"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="MenuTitle" type="Label" parent="CanvasLayer/Control/AbilityMenu/List"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Unit"
+horizontal_alignment = 1
+
+[node name="Upgrade" type="Button" parent="CanvasLayer/Control/AbilityMenu/List"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+focus_mode = 0
+alignment = 0
+script = ExtResource("25_ability")
+ability_id = "upgrade"
+
+[node name="BoosterArrows" type="Button" parent="CanvasLayer/Control/AbilityMenu/List"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+focus_mode = 0
+alignment = 0
+script = ExtResource("25_ability")
+ability_id = "booster_arrows"
+
+[node name="MultiArrows" type="Button" parent="CanvasLayer/Control/AbilityMenu/List"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+focus_mode = 0
+alignment = 0
+script = ExtResource("25_ability")
+ability_id = "multi_arrows"
+
+[node name="BananaShot" type="Button" parent="CanvasLayer/Control/AbilityMenu/List"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+focus_mode = 0
+alignment = 0
+script = ExtResource("25_ability")
+ability_id = "banana_shot"
+
+[node name="Clone" type="Button" parent="CanvasLayer/Control/AbilityMenu/List"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+focus_mode = 0
+alignment = 0
+script = ExtResource("25_ability")
+ability_id = "clone"
+
+[node name="Poison" type="Button" parent="CanvasLayer/Control/AbilityMenu/List"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+focus_mode = 0
+alignment = 0
+script = ExtResource("25_ability")
+ability_id = "poison"
+
+[node name="MeteorShower" type="Button" parent="CanvasLayer/Control/AbilityMenu/List"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+focus_mode = 0
+alignment = 0
+script = ExtResource("25_ability")
+ability_id = "meteor_shower"
+
+[node name="MindControl" type="Button" parent="CanvasLayer/Control/AbilityMenu/List"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+focus_mode = 0
+alignment = 0
+script = ExtResource("25_ability")
+ability_id = "mind_control"
+
+[node name="BuildWall" type="Button" parent="CanvasLayer/Control/AbilityMenu/List"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+focus_mode = 0
+alignment = 0
+script = ExtResource("25_ability")
+ability_id = "build_wall"
+
+[node name="BuildTower" type="Button" parent="CanvasLayer/Control/AbilityMenu/List"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+focus_mode = 0
+alignment = 0
+script = ExtResource("25_ability")
+ability_id = "build_tower"
+
+[node name="Close" type="Button" parent="CanvasLayer/Control/AbilityMenu/List"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+focus_mode = 0
+text = "Close"
+
+[node name="TargetBar" type="Label" parent="CanvasLayer/Control"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_top = 110.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0.85, 0.7, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 1
+
+[node name="StartScreen" type="ColorRect" parent="CanvasLayer/Control"]
+unique_name_in_owner = true
+
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.05, 0.07, 0.1, 0.78)
+
+[node name="Center" type="CenterContainer" parent="CanvasLayer/Control/StartScreen"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Box" type="VBoxContainer" parent="CanvasLayer/Control/StartScreen/Center"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="Title" type="Label" parent="CanvasLayer/Control/StartScreen/Center/Box"]
+
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 64
+text = "Fruit Faction"
+horizontal_alignment = 1
+
+[node name="Goal" type="Label" parent="CanvasLayer/Control/StartScreen/Center/Box"]
+
+layout_mode = 2
+
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 22
+text = "Mine gold, train fruits, destroy the enemy castle."
+horizontal_alignment = 1
+
+[node name="Controls" type="Label" parent="CanvasLayer/Control/StartScreen/Center/Box"]
+
+layout_mode = 2
+
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 18
+text = "Buy fruits with the buttons at the bottom.\nRight double click (or long press) a fruit for its abilities and upgrades."
+horizontal_alignment = 1
+
+[node name="PlayButton" type="Button" parent="CanvasLayer/Control/StartScreen/Center/Box"]
+custom_minimum_size = Vector2(260, 64)
+layout_mode = 2
+size_flags_horizontal = 4
+focus_mode = 0
+theme_override_font_sizes/font_size = 28
+text = "Play"
+
+[node name="EndScreen" type="ColorRect" parent="CanvasLayer/Control"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.05, 0.07, 0.1, 0.78)
+
+[node name="Center" type="CenterContainer" parent="CanvasLayer/Control/EndScreen"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Box" type="VBoxContainer" parent="CanvasLayer/Control/EndScreen/Center"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="ResultLabel" type="Label" parent="CanvasLayer/Control/EndScreen/Center/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 56
+text = "You win!"
+horizontal_alignment = 1
+
+[node name="ResultDetail" type="Label" parent="CanvasLayer/Control/EndScreen/Center/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 22
+text = ""
+horizontal_alignment = 1
+
+[node name="EndScore" type="Label" parent="CanvasLayer/Control/EndScreen/Center/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 32
+text = "You 0 – 0 Enemy"
+horizontal_alignment = 1
+
+[node name="NextRoundButton" type="Button" parent="CanvasLayer/Control/EndScreen/Center/Box"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(260, 64)
+layout_mode = 2
+size_flags_horizontal = 4
+focus_mode = 0
+theme_override_font_sizes/font_size = 28
+text = "Next Round"
+
+[node name="PlayAgainButton" type="Button" parent="CanvasLayer/Control/EndScreen/Center/Box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(260, 64)
+layout_mode = 2
+size_flags_horizontal = 4
+focus_mode = 0
+theme_override_font_sizes/font_size = 28
+text = "Play Again"
+
+[node name="MenuButton" type="Button" parent="CanvasLayer/Control/EndScreen/Center/Box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(260, 64)
+layout_mode = 2
+size_flags_horizontal = 4
+focus_mode = 0
+theme_override_font_sizes/font_size = 28
+text = "Main Menu"
+
+[connection signal="timeout" from="CanvasLayer/Control/MessageTimer" to="CanvasLayer/Control/Message" method="hide"]
+
+[connection signal="pressed" from="CanvasLayer/Control/AbilityMenu/List/Close" to="." method="close_menu"]
+[connection signal="pressed" from="CanvasLayer/Control/StartScreen/Center/Box/PlayButton" to="." method="start_match"]
+[connection signal="pressed" from="CanvasLayer/Control/EndScreen/Center/Box/NextRoundButton" to="." method="next_round"]
+[connection signal="pressed" from="CanvasLayer/Control/EndScreen/Center/Box/PlayAgainButton" to="." method="play_again"]
+[connection signal="pressed" from="CanvasLayer/Control/EndScreen/Center/Box/MenuButton" to="." method="main_menu"]
