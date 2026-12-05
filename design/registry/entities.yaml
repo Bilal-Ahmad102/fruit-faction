@@ -1,0 +1,31 @@
+# Entity registry: cross-system facts, one entry per named value or formula.
+# LAYOUT: sections are block lists; entries "  - name: X", fields two columns past the dash.
+# Append-only: change a value only after surfacing the conflict; retire with status: deprecated.
+
+entities: []
+
+items: []
+
+formulas:
+  - name: cooldown_tick
+    status: active
+    source: design/gdd/ability-framework.md
+    expression: "cooldown_left = max(0, cooldown_left - dt)"
+    variables: [cooldown_left, dt]
+    output: 0 to 300 s
+    referenced_by: []
+  - name: caster_pick
+    status: active
+    source: design/gdd/ability-framework.md
+    expression: "caster = eligible unit with largest dir(side) * (u.pos - base(side)); ties to lower unit id"
+    variables: [u.pos, base, dir, eligible]
+    output: one unit or none
+    referenced_by: []
+
+constants:
+  - name: mind_control_cooldown
+    status: active
+    source: design/gdd/ability-framework.md
+    value: 60
+    unit: s
+    referenced_by: [design/gdd/sides-and-mind-control.md]

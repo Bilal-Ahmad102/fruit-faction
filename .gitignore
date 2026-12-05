@@ -1,0 +1,5 @@
+.godot/
+.import/
+*.import
+production/session-state/
+production/session-log/
