@@ -59,7 +59,7 @@ Destroy the enemy castle to win a round; you lose it if yours falls. A match is 
 - [x] Score
 - [ ] Playable in Discord on PC
 - [x] Enemy buys fighters in every round
-- [ ] Workers train at the same time as fighters
+- [x] Workers train at the same time as fighters
 - [ ] Army count and training progress shown on screen
 - [ ] Each side's units look different
 

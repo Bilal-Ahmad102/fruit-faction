@@ -19,7 +19,7 @@ var bal: Balance
 var units: Array[Unit] = []
 var projectiles: Array[Dictionary] = []
 var gold := [0, 0]
-var queues := [[], []]      ## per side, FIFO of {type, left}
+var queues := [[], []]      ## per side, FIFO of {type, left}; Workers train beside it, every other type one at a time
 var dig_bonus := [0, 0]     ## per side, extra gold per dig (a harder computer level)
 var levels := [{}, {}]      ## per side, unit type -> upgrade level
 var castles := [null, null]  ## per side, its castle Unit once place_castles() ran
@@ -165,16 +165,25 @@ func _add_structure(side: int, type: String, at: float) -> Unit:
 	unit_added.emit(u)
 	return u
 
+## Workers each count down on their own; the other types share the line, only the first of them trains.
 func _train(dt: float) -> void:
 	for side in 2:
-		var carry := dt
 		var q: Array = queues[side]
-		while carry > 0.0 and not q.is_empty():
-			q[0].left -= carry
-			if q[0].left > 0.0:
+		for i in range(q.size() - 1, -1, -1):
+			if bal.units[q[i].type].role == "worker":
+				q[i].left -= dt
+				if q[i].left <= 0.0:
+					_spawn(side, q.pop_at(i).type)
+		var carry := dt
+		while carry > 0.0:
+			var i := q.find_custom(func(e): return bal.units[e.type].role != "worker")
+			if i < 0:
 				break
-			carry = -q[0].left  # leftover time goes to the next in line, so timing stays exact after a hitch
-			_spawn(side, q.pop_front().type)
+			q[i].left -= carry
+			if q[i].left > 0.0:
+				break
+			carry = -q[i].left  # leftover time goes to the next in line, so timing stays exact after a hitch
+			_spawn(side, q.pop_at(i).type)
 
 
 ## Test tool: the add-gold button.

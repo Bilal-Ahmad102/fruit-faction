@@ -38,10 +38,10 @@ func think() -> void:
 		return
 	var cfg: Dictionary = battle.bal.cfg
 	_use_abilities()
-	if battle.queues[side].size() >= _cfg.ai_max_queue:
-		return
 	if battle.army_count(side, "worker") < _cfg.ai_workers:
-		battle.buy(side, "worker")
+		battle.buy(side, "worker")  # Workers have their own queue: the fighter cap never blocks them
+		return
+	if battle.queues[side].filter(func(q): return battle.bal.units[q.type].role != "worker").size() >= _cfg.ai_max_queue:
 		return
 	if _next_type == "":
 		var fighters: Array = battle.bal.units.keys().filter(

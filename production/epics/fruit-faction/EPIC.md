@@ -18,6 +18,6 @@
 | 004 | Levels with a harder computer | Logic | Complete | N/A |
 | 005 | Play in Discord on PC | Integration | Ready | N/A |
 | 006 | Enemy fights every round | Logic | Complete | N/A |
-| 007 | Workers train in their own queue | Logic | Ready | N/A |
+| 007 | Workers train in their own queue | Logic | Complete | N/A |
 | 008 | Army count and queue progress | UI | Ready | N/A |
 | 009 | Team colours | Visual/Feel | Ready | N/A |
