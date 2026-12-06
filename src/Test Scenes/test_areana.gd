@@ -122,8 +122,12 @@ func _physics_process(delta: float) -> void:
 func _process(_delta: float) -> void:
 	if battle == null:
 		return
-	%PlayerGold.text = "Gold %d   Army %d/%d" % [battle.gold[0], battle.army_count(0), battle.bal.cfg.army_limit]
-	%EnemyGold.text = "Enemy gold %d   Army %d/%d" % [battle.gold[1], battle.army_count(1), battle.bal.cfg.army_limit]
+	# Army shows spawned units only; queued ones (still counted by the limits) follow as (+N)
+	var queued := [battle.queues[0].size(), battle.queues[1].size()]
+	%PlayerGold.text = "Gold %d   Army %d/%d%s" % [battle.gold[0], battle.army_count(0) - queued[0], battle.bal.cfg.army_limit,
+		" (+%d)" % queued[0] if queued[0] else ""]
+	%EnemyGold.text = "Enemy gold %d   Army %d/%d%s" % [battle.gold[1], battle.army_count(1) - queued[1], battle.bal.cfg.army_limit,
+		" (+%d)" % queued[1] if queued[1] else ""]
 	for side in 2:
 		var c: Unit = battle.castles[side]
 		var ratio := maxf(c.hp / c.max_hp, 0.001)
@@ -173,8 +177,8 @@ func _on_unit_added(u: Unit) -> void:
 	_set_shadows(view)
 
 
-## Shows every queued fruit waiting on top of its castle with a countdown on its head. Battle trains one
-## at a time per side, so each timer counts the fruits ahead of it too. Display only: a preview is
+## Shows every queued fruit waiting on top of its castle with a countdown on its head. Workers and the
+## first queued fighter count down live; fighters behind it show their full train time in whole seconds, dimmed. Display only: a preview is
 ## not on the battlefield and can't be hit; Battle adds the real unit when the timer runs out.
 func _show_training() -> void:
 	for side in 2:
@@ -187,11 +191,14 @@ func _show_training() -> void:
 		for e in queue:
 			if not shown.any(func(item): return is_same(item.entry, e)):
 				shown.append(_make_preview(side, e))
-		var wait := 0.0
+		var fighter_training := false
 		for i in shown.size():
 			var item: Dictionary = shown[i]
-			wait += item.entry.left
-			item.timer.text = "%.1f" % wait
+			var is_worker: bool = battle.bal.units[item.entry.type].role == "worker"
+			var waiting := not is_worker and fighter_training
+			fighter_training = fighter_training or not is_worker
+			item.timer.text = ("%ds" % ceili(item.entry.left)) if waiting else "%.1f" % item.entry.left
+			item.timer.modulate = Color(1, 1, 1, 0.5) if waiting else Color.WHITE
 			# from the training spot at the back of the roof toward the front; full rows step away from the camera
 			var along := i % training_row
 			var back := i / training_row
