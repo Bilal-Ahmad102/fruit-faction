@@ -6,7 +6,7 @@
 
 **Scope**: the unbuilt Features in the brief: 5 gold per dig, three rounds, score, levels, Discord on PC.
 
-**Order** (the brief's Build order): 001, 002, 003, 004, 005.
+**Order** (the brief's Build order): 001, 002, 003, 004, then 006, 007, 008, 009 (playtest fixes, chosen to go first), then 005. Story numbers only name the files; `/next-step` lists by file number, so type 006's path to start the fixes.
 
 ## Stories
 
@@ -17,3 +17,7 @@
 | 003 | Round score | UI | Complete | N/A |
 | 004 | Levels with a harder computer | Logic | Complete | N/A |
 | 005 | Play in Discord on PC | Integration | Ready | N/A |
+| 006 | Enemy fights every round | Logic | Complete | N/A |
+| 007 | Workers train in their own queue | Logic | Ready | N/A |
+| 008 | Army count and queue progress | UI | Ready | N/A |
+| 009 | Team colours | Visual/Feel | Ready | N/A |

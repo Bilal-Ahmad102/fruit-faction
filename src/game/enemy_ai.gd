@@ -1,15 +1,16 @@
 class_name EnemyAI
 extends RefCounted
 ## The computer opponent for one side. Keeps ai_workers mining, then trains a random mix of fighters
-## (saving up for the one it picked), fires abilities when an enemy is in reach, builds towers and buys
-## upgrades when rich. Works only through Battle's public actions, like a player; numbers are the ai_* settings
+## (picked among those it can pay now, so it never stalls saving for the dearest), fires abilities when an
+## enemy is in reach, builds towers and buys upgrades when rich. Works only through Battle's public actions,
+## like a player; numbers are the ai_* settings
 ## of the level (data/levels.csv), or of config.csv when none are given.
 
 var battle: Battle
 var side: int
 var _cfg: Dictionary  ## where the ai_* numbers come from
-var _think_left := 0.0
-var _next_type := ""  ## the fighter it is saving up for
+var _think_left: float  ## starts at one think interval: nothing is bought the moment a round begins
+var _next_type := ""  ## the fighter it is saving up for (always one it could afford when picked)
 var _rng := RandomNumberGenerator.new()
 
 
@@ -18,6 +19,7 @@ func _init(b: Battle, plays_side: int, rng_seed := 1, settings := {}) -> void:
 	battle = b
 	_cfg = b.bal.cfg if settings.is_empty() else settings
 	side = plays_side
+	_think_left = _cfg.ai_think_interval
 	_rng.seed = rng_seed
 
 
@@ -42,7 +44,10 @@ func think() -> void:
 		battle.buy(side, "worker")
 		return
 	if _next_type == "":
-		var fighters: Array = battle.bal.units.keys().filter(func(t): return battle.bal.units[t].role != "worker")
+		var fighters: Array = battle.bal.units.keys().filter(
+				func(t): return battle.bal.units[t].role != "worker" and battle.bal.units[t].cost <= battle.gold[side])
+		if fighters.is_empty():
+			return  # too poor for any fighter: wait for gold
 		_next_type = fighters[_rng.randi() % fighters.size()]
 	if battle.buy(side, _next_type) == "" or battle.army_count(side, _next_type) >= cfg.per_type_limit:
 		_next_type = ""
