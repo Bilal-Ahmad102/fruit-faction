@@ -61,7 +61,7 @@ Destroy the enemy castle to win a round; you lose it if yours falls. A match is 
 - [x] Enemy buys fighters in every round
 - [x] Workers train at the same time as fighters
 - [x] Army count and training progress shown on screen
-- [ ] Each side's units look different
+- [x] Each side's units look different
 
 ## Out of scope
 For the future, not now:

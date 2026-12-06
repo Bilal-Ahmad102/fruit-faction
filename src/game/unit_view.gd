@@ -1,7 +1,11 @@
 extends Node3D
 ## Draws one Unit: model (or placeholder), team ring, health bar, turned spiral. Reads state, never writes it.
 
-const TEAM := [Color(0.25, 0.85, 0.85), Color(1.0, 0.93, 0.75)]   # aqua = you, cream = enemy
+## Team colours, set from cfg.team_color_you / team_color_enemy when a view starts. main.gd still reads
+## TEAM[side] for the base boxes while building the scene, before any view exists, so it sees these defaults.
+static var TEAM := [Color(0.25, 0.85, 0.85), Color(1.0, 0.93, 0.75)]
+const TINT := 0.4   # how strongly the model takes its team colour: model still reads, side is clear on a phone
+static var _tints := {}   # Color -> shared overlay material, one per side
 const TURNED := Color(0.9, 0.2, 0.9)
 
 var u: Unit
@@ -28,6 +32,7 @@ func _init(unit: Unit, arena: Node3D) -> void:
 
 func _ready() -> void:
 	row = main.battle.row(u)
+	TEAM = [Color.html(main.bal.cfg.team_color_you), Color.html(main.bal.cfg.team_color_enemy)]
 	# sideways spread is visual only and never changes who is in range (5.2)
 	z = (float(u.id * 37 % 7) / 6.0 - 0.5) * main.bal.cfg.lane_spread if not u.is_structure else -0.5
 	add_child(pivot)
@@ -36,6 +41,8 @@ func _ready() -> void:
 	else:
 		height = row.model_height
 		_build_model()
+		for mi in pivot.find_children("*", "MeshInstance3D", true, false):
+			mi.material_overlay = _tint(TEAM[u.side])
 	_build_bar()
 	spiral.mesh = TorusMesh.new()
 	spiral.mesh.inner_radius = 0.15
@@ -236,6 +243,16 @@ func _flat(c: Color, on_top := true) -> StandardMaterial3D:
 	mat.no_depth_test = on_top
 	mat.render_priority = 1 if on_top else 0
 	return mat
+
+
+## See-through unshaded colour laid over a model's own materials: no texture, shared by every unit of a side.
+func _tint(c: Color) -> StandardMaterial3D:
+	if not _tints.has(c):
+		var mat := _flat(c, false)
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.albedo_color.a = TINT
+		_tints[c] = mat
+	return _tints[c]
 
 
 func _lit(c: Color) -> StandardMaterial3D:

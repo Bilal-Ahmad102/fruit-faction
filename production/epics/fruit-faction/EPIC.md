@@ -20,4 +20,4 @@
 | 006 | Enemy fights every round | Logic | Complete | N/A |
 | 007 | Workers train in their own queue | Logic | Complete | N/A |
 | 008 | Army count and queue progress | UI | Complete | N/A |
-| 009 | Team colours | Visual/Feel | Ready | N/A |
+| 009 | Team colours | Visual/Feel | Complete | N/A |

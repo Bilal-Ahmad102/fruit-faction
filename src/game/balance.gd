@@ -50,6 +50,7 @@ const CONFIG := {
 	"healer_gap": ["float", 0.0, 50.0],
 	"ai_think_interval": ["float", 0.05, 60.0], "ai_workers": ["int", 0, 100], "ai_max_queue": ["int", 1, 100],
 	"ai_towers": ["int", 0, 100], "ai_upgrade_gold": ["int", 0, 1000000],
+	"team_color_you": ["hex"], "team_color_enemy": ["hex"],
 }
 
 var units := {}
@@ -165,6 +166,11 @@ func _value(file: String, line: int, col: String, s: String, rule: Array) -> Var
 		return null
 	match rule[0]:
 		"id", "str":
+			return s
+		"hex":
+			if s.length() != 6 or not s.is_valid_hex_number():
+				errors.append("%s: \"%s\" must be a hex colour like 40D9D9 (6 digits, no #)" % [where, s])
+				return "FFFFFF"
 			return s
 		"refs":
 			return Array(s.split("|", false)).filter(func(x): return x != "-")

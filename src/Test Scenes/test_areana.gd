@@ -161,6 +161,8 @@ func _on_unit_added(u: Unit) -> void:
 	view.unit = u
 	view.row = battle.row(u)
 	view.lane_origin = _player_base.global_position
+	if "team_colors" in view and not u.is_structure:  # config.csv team_color_you / team_color_enemy
+		view.team_colors = [Color.html(battle.bal.cfg.team_color_you), Color.html(battle.bal.cfg.team_color_enemy)]
 	if u.is_structure:
 		_units.add_child(view)
 		_views[u] = view

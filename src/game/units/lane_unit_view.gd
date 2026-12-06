@@ -12,7 +12,12 @@ const SPREAD := 2.0  ## world units of sideways crowd spread; visual only, never
 @export var shake_strength := 0.08  ## world units the model jolts when hit
 @export var shake_time := 0.15      ## seconds a hit shake lasts
 
+## Overlay alpha: how strongly the model takes its team colour. Model stays recognisable, side shows on a phone.
+const TINT := 0.45
+static var _mats := {}  ## shared by every unit: "kind:colour" -> material
+
 var unit: Unit
+var team_colors: Array = []  ## [you, enemy] Colors from config.csv, set by the arena (story 009)
 var row: Dictionary       ## the unit's units.csv row, set by the arena
 var lane_origin: Vector3  ## world position of lane 0 (the player's base), set by the arena
 var action_time := 1.0    ## seconds one attack (or dig) takes; the action animation is fitted to it (0 = as animated)
@@ -33,12 +38,41 @@ var _exploding := false  ## was mid-fuse when last alive: dies by bursting, not 
 func _ready() -> void:
 	if unit == null:  # scene opened or run on its own in the editor
 		return
+	if team_colors.size() == 2:
+		_apply_team_colors()
 	if anim.has_animation(row.anim_move):
 		anim.get_animation(row.anim_move).loop_mode = Animation.LOOP_LINEAR
 	if anim.has_animation(row.anim_attack):
 		# fighters play one attack per swing (play_attack); workers loop their dig, healers their healing
 		var loops: bool = row.role in ["worker", "healer"]
 		anim.get_animation(row.anim_attack).loop_mode = Animation.LOOP_LINEAR if loops else Animation.LOOP_NONE
+
+
+## Spawn-time only: ring, bar and a see-through tint over the model, all from the two config colours.
+func _apply_team_colors() -> void:
+	var c: Color = team_colors[unit.side]
+	_player_ring.set_surface_override_material(0, _mat("ring", team_colors[0]))
+	_enemy_ring.set_surface_override_material(0, _mat("ring", team_colors[1]))
+	_player_fill.set_surface_override_material(0, _mat("bar", team_colors[0]))
+	_enemy_fill.set_surface_override_material(0, _mat("bar", team_colors[1]))
+	for mi in pivot.find_children("*", "MeshInstance3D", true, false):
+		mi.material_overlay = _mat("tint", c)
+
+
+func _mat(kind: String, c: Color) -> StandardMaterial3D:
+	var key := "%s:%s" % [kind, c.to_html()]
+	if not _mats.has(key):
+		var m := StandardMaterial3D.new()
+		m.albedo_color = c
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		if kind == "bar":
+			m.no_depth_test = true
+			m.render_priority = 2
+		elif kind == "tint":
+			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			m.albedo_color.a = TINT
+		_mats[key] = m
+	return _mats[key]
 
 
 func _process(delta: float) -> void:
