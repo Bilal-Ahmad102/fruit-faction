@@ -16,7 +16,7 @@
 | 002 | Best-of-three match | Integration | Complete | N/A |
 | 003 | Round score | UI | Complete | N/A |
 | 004 | Levels with a harder computer | Logic | Complete | N/A |
-| 005 | Play in Discord on PC | Integration | Ready | N/A |
+| 005 | Play in Discord on PC | Integration | Complete | N/A |
 | 006 | Enemy fights every round | Logic | Complete | N/A |
 | 007 | Workers train in their own queue | Logic | Complete | N/A |
 | 008 | Army count and queue progress | UI | Complete | N/A |

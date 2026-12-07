@@ -1,7 +1,7 @@
 # Story 005: Play in Discord on PC
 
 > **Epic**: Fruit Faction
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Integration
 > **Estimate**: L
@@ -74,3 +74,15 @@
 
 - Depends on: None
 - Unlocks: None
+
+## Completion Notes
+**Completed**: 2026-12-07
+**Criteria**: 6/6 passing (mouse match, mind control, window fit and phone build confirmed by the owner)
+**Deviations**: Advisory: hosting is a temporary Cloudflare quick tunnel from the owner's PC (new address on each restart, to be set in URL Mappings); no screenshot of the mind control menu or the phone build; the web build stops at "WebGL2 missing" in Firefox on this PC.
+**Test Evidence**: `production/qa/evidence/story-005-discord-pc/02-discord-match.png`; automated test waived at qa.level minimal
+**Reviewed by**: self, no independent review
+
+## Calls beyond the design
+- Discord SDK 2.5.0 is a local file, `build/web/discord-sdk.mjs`, not in git; re-download step in `docs/discord-setup.md` · kept 2026-12-07
+- Discord code runs only when the URL has `frame_id` and `instance_id` (`export_presets.cfg`) · kept 2026-12-07
+- The game does not wait for Discord's `ready()` handshake before starting (`export_presets.cfg`) · kept 2026-12-07
