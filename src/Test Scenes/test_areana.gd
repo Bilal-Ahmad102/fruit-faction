@@ -19,6 +19,7 @@ const ROUNDS_TO_WIN := 2  ## round wins that decide the match
 @export var end_screen_delay := 1.5  ## seconds to watch the castle fall before the result shows
 ## The computer plays the enemy side. Off: the enemy buy buttons show and you control both sides.
 @export var enemy_ai := true
+@export var dev_gold := 1000  ## gold per press of the developer button (debug builds only)
 ## Fruits cast sun shadows. Always off in web and phone builds: shadows double the draw calls.
 @export var unit_shadows := true
 @export_group("Unit menu")
@@ -73,6 +74,8 @@ var _targets: Array[Unit] = []
 
 
 func _ready() -> void:
+	if OS.is_debug_build():  # editor and debug exports only, never the released game
+		_add_dev_gold_button()
 	_show_score()
 	var bal := Balance.load_dir("res://data")
 	if not bal.errors.is_empty():
@@ -110,6 +113,19 @@ func _ready() -> void:
 	for side in 2:
 		_castle_bars[side].get_node("PlayerFill").visible = side == 0
 		_castle_bars[side].get_node("EnemyFill").visible = side == 1
+
+
+## Developer tool: a button under your gold that gives your side `dev_gold` more.
+func _add_dev_gold_button() -> void:
+	var b := Button.new()
+	b.name = "DevGold"
+	b.text = "+%d gold (dev)" % dev_gold
+	b.focus_mode = Control.FOCUS_NONE
+	b.position = Vector2(12, 56)
+	b.pressed.connect(func(): if battle: battle.add_gold(0, dev_gold))
+	var start: Control = %StartScreen
+	start.get_parent().add_child(b)
+	start.get_parent().move_child(b, start.get_index())  # the start screen covers it
 
 
 func _physics_process(delta: float) -> void:
