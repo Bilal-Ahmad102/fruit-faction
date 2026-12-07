@@ -12,7 +12,8 @@ const ROUNDS_TO_WIN := 2  ## round wins that decide the match
 ## Which scene draws each projectile kind (arrow, banana) in flight. Set in the Inspector.
 @export var projectile_scenes := {}
 @export var arrow_arc := 0.08  ## arc height per world unit of flight distance
-## Which scene plays each Battle effect (explode, meteor_shower, ...). Set in the Inspector.
+## Which scene plays each Battle effect (explode, meteor_shower, ...) and each arena effect (heal,
+## power_up, banana_hit, build_done). Set in the Inspector.
 @export var effect_scenes := {}
 ## Show the start screen first. Off: the match starts at once (recording and test tools).
 @export var show_start_screen := true
@@ -54,6 +55,7 @@ const ROUNDS_TO_WIN := 2  ## round wins that decide the match
 
 var battle: Battle
 var _views := {}  ## Unit -> unit view
+var _sides := {}  ## Unit -> side last seen, to tell which fruit mind control just turned
 var _pending_damage := {}  ## Unit -> damage not shown yet
 var _pending_heal := {}    ## Unit -> healing not shown yet
 var _next_heal_number := {}  ## Unit -> time (s) its next heal number may show
@@ -97,6 +99,7 @@ func _ready() -> void:
 	battle.projectile_added.connect(_on_shot_added)
 	battle.projectile_removed.connect(_on_shot_removed)
 	battle.effect.connect(_on_effect)
+	battle.ability_used.connect(_on_ability_used)
 	battle.place_castles()
 	%Level.text = "Level %d" % _level
 	if enemy_ai:
@@ -170,6 +173,7 @@ func buy(side: int, unit_type: String) -> void:
 func _on_unit_added(u: Unit) -> void:
 	if u.type == "castle":  # the castles are the CSG bases already in the scene
 		return
+	_sides[u] = u.side
 	if not unit_scenes.has(u.type):
 		push_warning("No scene set for unit type '%s' in unit_scenes." % u.type)
 		return
@@ -182,6 +186,7 @@ func _on_unit_added(u: Unit) -> void:
 	if u.is_structure:
 		_units.add_child(view)
 		_views[u] = view
+		_play_effect("build_done", _player_base.global_position + Vector3(u.pos, 0.3, 0))
 		return
 	view.action_time = _action_time(view.row)
 	if "digs_per_trip" in view:
@@ -266,13 +271,40 @@ func _set_shadows(view: Node3D) -> void:
 
 
 func _on_effect(kind: String, pos: float, radius: float) -> void:
+	var middle := _player_base.global_position + Vector3(pos, 0.8, 0)
+	match kind:
+		"clone":  # Battle reports the cloner's spot; the puffs go where the copies (just added) stand
+			for c in battle.units.slice(-int(battle.bal.abilities[kind].amount)):
+				_play_effect(kind, _fruit_spot(c), radius)
+		"mind_control":  # on the turned fruit, in its own crowd row
+			for u in _views:
+				if u.pos == pos and u.side != _sides[u]:
+					_sides[u] = u.side
+					_play_effect(kind, _fruit_spot(u), radius)
+					break
+		_:
+			_play_effect(kind, middle, radius)
+
+
+## The middle of a fruit's body (its view may not have moved there yet).
+func _fruit_spot(u: Unit) -> Vector3:
+	return _player_base.global_position + Vector3(u.pos, 0.8, _views[u].row_offset(u))
+
+
+## Plays effect_scenes[kind] at `at`, a position inside `parent` (default: the world). Each frees itself.
+func _play_effect(kind: String, at: Vector3, radius := 1.0, parent: Node3D = _effects) -> void:
 	if not effect_scenes.has(kind):
 		return
 	var fx: Node3D = effect_scenes[kind].instantiate()
 	if "radius" in fx:
-		fx.radius = maxf(radius, 0.8)  # mind control has no area: still show a small flash
-	fx.position = _player_base.global_position + Vector3(pos, 0.8, 0)  # Effects sits at the origin
-	_effects.add_child(fx)
+		fx.radius = maxf(radius, 0.8)  # mind control and clone have no area: still show a small one
+	fx.position = at  # Effects sits at the origin
+	parent.add_child(fx)
+
+
+func _on_ability_used(u: Unit, id: String) -> void:
+	if u.type == "archer" and battle.bal.abilities[id].kind == "buff" and _views.has(u):
+		_play_effect("power_up", Vector3.ZERO, 1.0, _views[u])  # follows the archer
 
 
 func _on_unit_removed(u: Unit) -> void:
@@ -280,6 +312,7 @@ func _on_unit_removed(u: Unit) -> void:
 	_pending_heal.erase(u)
 	_next_heal_number.erase(u)
 	_next_number.erase(u)
+	_sides.erase(u)
 	if _views.has(u):
 		_views[u].queue_free()
 		_views.erase(u)
@@ -332,6 +365,8 @@ func _show_numbers() -> void:
 		n.modulate = heal_color
 		n.position = _views[u].number_anchor() + Vector3(randf_range(-0.3, 0.3), 0, 0)
 		_effects.add_child(n)
+		if not u.is_structure:  # at most once per heal_number_interval per fruit
+			_play_effect("heal", Vector3(0, 1.0, 0), 1.0, _views[u])
 		_pending_heal.erase(u)
 		_next_heal_number[u] = now + heal_number_interval
 
@@ -354,6 +389,8 @@ func _on_shot_added(p: Dictionary) -> void:
 
 
 func _on_shot_removed(p: Dictionary) -> void:
+	if p.kind == "banana" and p.target.side != p.side:  # a fruit turned mid-flight is passed by
+		_play_effect("banana_hit", _aim_point(p.target))
 	if _shots.has(p.id):
 		_shots[p.id].node.queue_free()
 		_shots.erase(p.id)

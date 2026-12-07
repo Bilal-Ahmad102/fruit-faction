@@ -48,7 +48,13 @@ func _ready() -> void:
 		anim.get_animation(row.anim_attack).loop_mode = Animation.LOOP_LINEAR if loops else Animation.LOOP_NONE
 
 
-## Spawn-time only: ring, bar and a see-through tint over the model, all from the two config colours.
+## Sideways place of a unit in the crowd (world Z).
+static func row_offset(u: Unit) -> float:
+	return (float(u.id * 37 % 7) / 6.0 - 0.5) * SPREAD
+
+
+## Spawn-time only: ring and bar in the side's config colour, plus a see-through tint on enemy models.
+## Your own fruits keep their natural colours.
 func _apply_team_colors() -> void:
 	var c: Color = team_colors[unit.side]
 	_player_ring.set_surface_override_material(0, _mat("ring", team_colors[0]))
@@ -56,7 +62,7 @@ func _apply_team_colors() -> void:
 	_player_fill.set_surface_override_material(0, _mat("bar", team_colors[0]))
 	_enemy_fill.set_surface_override_material(0, _mat("bar", team_colors[1]))
 	for mi in pivot.find_children("*", "MeshInstance3D", true, false):
-		mi.material_overlay = _mat("tint", c)
+		mi.material_overlay = _mat("tint", c) if unit.side == 1 else null
 
 
 func _mat(kind: String, c: Color) -> StandardMaterial3D:
@@ -80,7 +86,7 @@ func _process(delta: float) -> void:
 		return
 	_shake_left -= delta
 	pivot.position = Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)) * shake_strength if _shake_left > 0.0 else Vector3.ZERO
-	position = lane_origin + Vector3(unit.pos, 0.0, (float(unit.id * 37 % 7) / 6.0 - 0.5) * SPREAD)
+	position = lane_origin + Vector3(unit.pos, 0.0, row_offset(unit))
 	var yours := unit.side == 0
 	_player_ring.visible = yours
 	_enemy_ring.visible = not yours

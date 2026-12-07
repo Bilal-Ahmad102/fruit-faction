@@ -25,6 +25,10 @@
 [ext_resource type="PackedScene" path="res://src/game/units/mind_control_flash.tscn" id="23_mind"]
 [ext_resource type="PackedScene" path="res://src/game/units/clone_puff.tscn" id="24_clone"]
 [ext_resource type="Script" path="res://src/ui/ability_button.gd" id="25_ability"]
+[ext_resource type="PackedScene" path="res://src/game/units/power_up.tscn" id="26_power"]
+[ext_resource type="PackedScene" path="res://src/game/units/banana_hit.tscn" id="27_bananahit"]
+[ext_resource type="PackedScene" path="res://src/game/units/heal_sparkle.tscn" id="28_heal"]
+[ext_resource type="PackedScene" path="res://src/game/units/dust_puff.tscn" id="29_dust"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ir3s7"]
 albedo_texture = ExtResource("1_0o0gf")
@@ -74,7 +78,11 @@ effect_scenes = {
 "explode": ExtResource("12_boom"),
 "meteor_shower": ExtResource("22_meteor"),
 "mind_control": ExtResource("23_mind"),
-"poison": ExtResource("21_poison")
+"poison": ExtResource("21_poison"),
+"power_up": ExtResource("26_power"),
+"banana_hit": ExtResource("27_bananahit"),
+"heal": ExtResource("28_heal"),
+"build_done": ExtResource("29_dust")
 }
 training_timer_scene = ExtResource("13_timer")
 damage_number_scene = ExtResource("8_num")

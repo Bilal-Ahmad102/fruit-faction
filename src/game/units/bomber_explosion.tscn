@@ -3,9 +3,105 @@
 [ext_resource type="Script" path="res://src/game/units/bomber_explosion.gd" id="1_fx"]
 [ext_resource type="Resource" path="res://Assets/vfx/ToonHit.efkefc" id="2_efk"]
 
+[sub_resource type="SphereMesh" id="Sphere_flash"]
+radial_segments = 24
+rings = 12
+
+[sub_resource type="StandardMaterial3D" id="Mat_flash"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+albedo_color = Color(1, 0.82, 0.4, 0.85)
+
+[sub_resource type="TorusMesh" id="Torus_wave"]
+inner_radius = 0.86
+outer_radius = 1.0
+rings = 48
+ring_segments = 4
+
+[sub_resource type="StandardMaterial3D" id="Mat_wave"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.7, 0.2, 0.95)
+
+[sub_resource type="StandardMaterial3D" id="Mat_juice"]
+albedo_color = Color(1, 0.38, 0, 1)
+emission_enabled = true
+emission = Color(0.35, 0.06, 0, 1)
+
+[sub_resource type="SphereMesh" id="Sphere_drop"]
+material = SubResource("Mat_juice")
+radius = 0.19
+height = 0.38
+radial_segments = 6
+rings = 3
+
+[sub_resource type="StandardMaterial3D" id="Mat_peel"]
+albedo_color = Color(0.95, 0.4, 0.02, 1)
+emission_enabled = true
+emission = Color(0.35, 0.12, 0, 1)
+
+[sub_resource type="PrismMesh" id="Prism_peel"]
+material = SubResource("Mat_peel")
+size = Vector3(0.65, 0.6, 0.16)
+
+[sub_resource type="Curve" id="Curve_shrink"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.7, 0.85), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 3
+
 [node name="BomberExplosion" type="Node3D"]
 script = ExtResource("1_fx")
 
 [node name="Emitter" type="EffekseerEmitter3D" parent="."]
 effect = ExtResource("2_efk")
 autoplay = false
+
+[node name="Flash" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("Sphere_flash")
+surface_material_override/0 = SubResource("Mat_flash")
+
+[node name="Wave" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.7, 0)
+cast_shadow = 0
+mesh = SubResource("Torus_wave")
+surface_material_override/0 = SubResource("Mat_wave")
+
+[node name="Juice" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 90
+lifetime = 1.1
+one_shot = true
+explosiveness = 1.0
+mesh = SubResource("Sphere_drop")
+direction = Vector3(0, 1, 0)
+spread = 80.0
+gravity = Vector3(0, -16, 0)
+initial_velocity_min = 5.0
+initial_velocity_max = 13.0
+scale_amount_min = 0.5
+scale_amount_max = 1.7
+scale_amount_curve = SubResource("Curve_shrink")
+
+[node name="Peel" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 14
+lifetime = 1.4
+one_shot = true
+explosiveness = 1.0
+mesh = SubResource("Prism_peel")
+particle_flag_rotate_y = false
+direction = Vector3(0, 1, 0)
+spread = 60.0
+gravity = Vector3(0, -18, 0)
+initial_velocity_min = 7.0
+initial_velocity_max = 12.0
+angle_min = -180.0
+angle_max = 180.0
+angular_velocity_min = -540.0
+angular_velocity_max = 540.0
+scale_amount_min = 0.7
+scale_amount_max = 1.4
+scale_amount_curve = SubResource("Curve_shrink")

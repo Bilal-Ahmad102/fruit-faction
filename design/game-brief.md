@@ -63,6 +63,7 @@ Destroy the enemy castle to win a round; you lose it if yours falls. A match is 
 - [x] Army count and training progress shown on screen
 - [x] Each side's units look different
 - [ ] Effekseer explosion for the Suicide Bomber
+- [ ] Ability effects for the other fruits
 
 ## Out of scope
 For the future, not now:

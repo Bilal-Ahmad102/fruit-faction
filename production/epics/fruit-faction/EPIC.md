@@ -22,3 +22,4 @@
 | 008 | Army count and queue progress | UI | Complete | N/A |
 | 009 | Team colours | Visual/Feel | Complete | N/A |
 | 010 | Effekseer explosion for the Suicide Bomber | Visual/Feel | Ready | N/A |
+| 011 | Ability effects for the other fruits | Visual/Feel | Ready | N/A |

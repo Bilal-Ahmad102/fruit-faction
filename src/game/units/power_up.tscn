@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/game/units/effekseer_burst.gd" id="1_fx"]
+[ext_resource type="Resource" path="res://Assets/vfx/NextSoft01/PowerUp.efkefc" id="2_efk"]
+[ext_resource type="PackedScene" path="res://src/game/units/juice_drops.tscn" id="9_drops"]
+
+[node name="PowerUp" type="Node3D"]
+script = ExtResource("1_fx")
+effect_radius = 0.7
+size = 1.3
+skip_speed = 4.0
+skip_time = 0.08
+lifetime = 1.8
+
+[node name="Emitter" type="EffekseerEmitter3D" parent="."]
+effect = ExtResource("2_efk")
+autoplay = false
+
+[node name="Drops" parent="." instance=ExtResource("9_drops")]
+amount = 20
+color = Color(1, 0.2, 0.15, 1)
