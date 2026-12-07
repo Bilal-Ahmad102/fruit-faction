@@ -62,6 +62,7 @@ Destroy the enemy castle to win a round; you lose it if yours falls. A match is 
 - [x] Workers train at the same time as fighters
 - [x] Army count and training progress shown on screen
 - [x] Each side's units look different
+- [ ] Effekseer explosion for the Suicide Bomber
 
 ## Out of scope
 For the future, not now:
