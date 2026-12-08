@@ -57,7 +57,13 @@ Destroy the enemy castle to win a round; you lose it if yours falls. A match is 
 - [x] Three rounds
 - [x] Levels
 - [x] Score
-- [ ] Playable in Discord on PC
+- [x] Playable in Discord on PC
+- [x] Enemy buys fighters in every round
+- [x] Workers train at the same time as fighters
+- [x] Army count and training progress shown on screen
+- [x] Each side's units look different
+- [ ] Effekseer explosion for the Suicide Bomber
+- [ ] Ability effects for the other fruits
 
 ## Out of scope
 For the future, not now:
@@ -71,7 +77,11 @@ For the future, not now:
 2. Three rounds
 3. Score
 4. Levels
-5. Playable in Discord on PC
+5. Enemy buys fighters in every round (playtest fix, before Discord)
+6. Workers train at the same time as fighters
+7. Army count and training progress shown on screen
+8. Each side's units look different
+9. Playable in Discord on PC
 
 ---
 **Who it's for / what they feel:** Players on phones and on Discord on PC. INTENT UNKNOWN: the feeling.

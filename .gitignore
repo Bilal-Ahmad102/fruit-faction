@@ -42,6 +42,11 @@ bin/
 # ...but not an addon's own scripts: gdUnit4's test runner lives in
 # addons/gdUnit4/bin/, and without it neither /smoke-check nor CI can run tests.
 !addons/gdUnit4/bin/
+# The Effekseer plugin's libraries, for the platforms used here (not iOS, Android, macOS).
+!addons/effekseer/bin/
+addons/effekseer/bin/ios/
+addons/effekseer/bin/android/
+addons/effekseer/bin/macos/
 obj/
 out/
 dist/
@@ -50,6 +55,8 @@ dist/
 *.so
 *.dylib
 *.app
+!addons/effekseer/bin/linux/*.so
+!addons/effekseer/bin/windows/*.dll
 
 # === Engine: Godot ===
 # Two subtleties:

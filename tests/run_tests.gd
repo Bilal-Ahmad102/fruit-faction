@@ -96,16 +96,30 @@ func test_buy_takes_price_once_and_refuses_when_broke() -> void:
 func test_training_time_is_exact_and_fifo() -> void:
 	var b := make()
 	b.gold[0] = 10000
-	b.buy(0, "worker")   # 5 s
 	b.buy(0, "archer")   # 10 s
+	b.buy(0, "archer")   # 10 s, starts after the first
+	run(b, 4.9)
+	check(b.units.is_empty(), "nothing before 5 s")
+	b.step(5.2)  # 10.1 s in
+	check(b.units.size() == 1, "first archer at 10 s")
+	b.step(9.85)  # one big hitch: leftover time still counts
+	check(b.units.size() == 1, "second archer not before 20 s")
+	b.step(0.1)
+	check(b.units.size() == 2, "second archer exactly 10 s after the first")
+
+
+func test_worker_trains_beside_fighters() -> void:
+	var b := make()
+	b.gold[0] = 10000
+	b.buy(0, "archer")
+	b.buy(0, "worker")   # 5 s, not waiting for the archer's 10 s
+	b.buy(0, "worker")
 	run(b, 4.9)
 	check(b.units.is_empty(), "nothing before 5 s")
 	b.step(0.2)
-	check(b.units.size() == 1 and b.units[0].type == "worker", "worker at 5 s")
-	b.step(9.85)  # one big hitch: leftover time still counts
-	check(b.units.size() == 1, "archer not before 15 s")
-	b.step(0.1)
-	check(b.units.size() == 2, "archer exactly 10 s after the worker")
+	check(b.units.size() == 2 and b.units.all(func(u): return u.type == "worker"), "both workers at 5 s")
+	b.step(5.0)
+	check(b.units.size() == 3, "archer at 10 s")
 
 
 func test_army_limit_counts_queue_and_per_type_cap() -> void:

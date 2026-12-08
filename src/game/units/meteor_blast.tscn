@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://src/game/units/explosion.tscn" id="1_boom"]
+[ext_resource type="PackedScene" path="res://src/game/units/juice_drops.tscn" id="9_drops"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_flash"]
 transparency = 1
@@ -20,6 +21,17 @@ height = 0.16
 radial_segments = 6
 rings = 3
 
+[sub_resource type="StandardMaterial3D" id="Mat_meteor"]
+shading_mode = 0
+albedo_color = Color(1, 0.55, 0.1, 1)
+
+[sub_resource type="SphereMesh" id="Cone_meteor"]
+material = SubResource("Mat_meteor")
+radius = 0.45
+height = 1.7
+radial_segments = 8
+rings = 4
+
 [node name="MeteorBlast" instance=ExtResource("1_boom")]
 
 [node name="Flash" parent="." index="0"]
@@ -27,3 +39,26 @@ surface_material_override/0 = SubResource("Mat_flash")
 
 [node name="Juice" parent="." index="1"]
 mesh = SubResource("Sphere_drop")
+
+[node name="Meteors" type="CPUParticles3D" parent="." index="2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 6.5, 0)
+cast_shadow = 0
+amount = 12
+lifetime = 0.3
+one_shot = true
+explosiveness = 0.3
+mesh = SubResource("Cone_meteor")
+particle_flag_align_y = true
+emission_shape = 3
+emission_box_extents = Vector3(3.8, 0.6, 1.2)
+direction = Vector3(0.35, -1, 0)
+spread = 2.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 20.0
+initial_velocity_max = 22.0
+scale_amount_min = 0.8
+scale_amount_max = 1.4
+
+[node name="Drops" parent="." instance=ExtResource("9_drops")]
+amount = 60
+color = Color(1, 0.4, 0.05, 1)

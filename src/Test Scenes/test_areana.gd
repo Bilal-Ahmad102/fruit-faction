@@ -12,13 +12,15 @@ const ROUNDS_TO_WIN := 2  ## round wins that decide the match
 ## Which scene draws each projectile kind (arrow, banana) in flight. Set in the Inspector.
 @export var projectile_scenes := {}
 @export var arrow_arc := 0.08  ## arc height per world unit of flight distance
-## Which scene plays each Battle effect (explode, meteor_shower, ...). Set in the Inspector.
+## Which scene plays each Battle effect (explode, meteor_shower, ...) and each arena effect (heal,
+## power_up, banana_hit, build_done). Set in the Inspector.
 @export var effect_scenes := {}
 ## Show the start screen first. Off: the match starts at once (recording and test tools).
 @export var show_start_screen := true
 @export var end_screen_delay := 1.5  ## seconds to watch the castle fall before the result shows
 ## The computer plays the enemy side. Off: the enemy buy buttons show and you control both sides.
 @export var enemy_ai := true
+@export var dev_gold := 1000  ## gold per press of the developer button (debug builds only)
 ## Fruits cast sun shadows. Always off in web and phone builds: shadows double the draw calls.
 @export var unit_shadows := true
 @export_group("Unit menu")
@@ -53,6 +55,7 @@ const ROUNDS_TO_WIN := 2  ## round wins that decide the match
 
 var battle: Battle
 var _views := {}  ## Unit -> unit view
+var _sides := {}  ## Unit -> side last seen, to tell which fruit mind control just turned
 var _pending_damage := {}  ## Unit -> damage not shown yet
 var _pending_heal := {}    ## Unit -> healing not shown yet
 var _next_heal_number := {}  ## Unit -> time (s) its next heal number may show
@@ -73,6 +76,8 @@ var _targets: Array[Unit] = []
 
 
 func _ready() -> void:
+	if OS.is_debug_build():  # editor and debug exports only, never the released game
+		_add_dev_gold_button()
 	_show_score()
 	var bal := Balance.load_dir("res://data")
 	if not bal.errors.is_empty():
@@ -94,6 +99,7 @@ func _ready() -> void:
 	battle.projectile_added.connect(_on_shot_added)
 	battle.projectile_removed.connect(_on_shot_removed)
 	battle.effect.connect(_on_effect)
+	battle.ability_used.connect(_on_ability_used)
 	battle.place_castles()
 	%Level.text = "Level %d" % _level
 	if enemy_ai:
@@ -112,6 +118,19 @@ func _ready() -> void:
 		_castle_bars[side].get_node("EnemyFill").visible = side == 1
 
 
+## Developer tool: a button under your gold that gives your side `dev_gold` more.
+func _add_dev_gold_button() -> void:
+	var b := Button.new()
+	b.name = "DevGold"
+	b.text = "+%d gold (dev)" % dev_gold
+	b.focus_mode = Control.FOCUS_NONE
+	b.position = Vector2(12, 56)
+	b.pressed.connect(func(): if battle: battle.add_gold(0, dev_gold))
+	var start: Control = %StartScreen
+	start.get_parent().add_child(b)
+	start.get_parent().move_child(b, start.get_index())  # the start screen covers it
+
+
 func _physics_process(delta: float) -> void:
 	if battle and _playing:
 		if _ai:
@@ -122,8 +141,12 @@ func _physics_process(delta: float) -> void:
 func _process(_delta: float) -> void:
 	if battle == null:
 		return
-	%PlayerGold.text = "Gold %d   Army %d/%d" % [battle.gold[0], battle.army_count(0), battle.bal.cfg.army_limit]
-	%EnemyGold.text = "Enemy gold %d   Army %d/%d" % [battle.gold[1], battle.army_count(1), battle.bal.cfg.army_limit]
+	# Army shows spawned units only; queued ones (still counted by the limits) follow as (+N)
+	var queued := [battle.queues[0].size(), battle.queues[1].size()]
+	%PlayerGold.text = "Gold %d   Army %d/%d%s" % [battle.gold[0], battle.army_count(0) - queued[0], battle.bal.cfg.army_limit,
+		" (+%d)" % queued[0] if queued[0] else ""]
+	%EnemyGold.text = "Enemy gold %d   Army %d/%d%s" % [battle.gold[1], battle.army_count(1) - queued[1], battle.bal.cfg.army_limit,
+		" (+%d)" % queued[1] if queued[1] else ""]
 	for side in 2:
 		var c: Unit = battle.castles[side]
 		var ratio := maxf(c.hp / c.max_hp, 0.001)
@@ -150,6 +173,7 @@ func buy(side: int, unit_type: String) -> void:
 func _on_unit_added(u: Unit) -> void:
 	if u.type == "castle":  # the castles are the CSG bases already in the scene
 		return
+	_sides[u] = u.side
 	if not unit_scenes.has(u.type):
 		push_warning("No scene set for unit type '%s' in unit_scenes." % u.type)
 		return
@@ -157,9 +181,12 @@ func _on_unit_added(u: Unit) -> void:
 	view.unit = u
 	view.row = battle.row(u)
 	view.lane_origin = _player_base.global_position
+	if "team_colors" in view and not u.is_structure:  # config.csv team_color_you / team_color_enemy
+		view.team_colors = [Color.html(battle.bal.cfg.team_color_you), Color.html(battle.bal.cfg.team_color_enemy)]
 	if u.is_structure:
 		_units.add_child(view)
 		_views[u] = view
+		_play_effect("build_done", _player_base.global_position + Vector3(u.pos, 0.3, 0))
 		return
 	view.action_time = _action_time(view.row)
 	if "digs_per_trip" in view:
@@ -173,8 +200,8 @@ func _on_unit_added(u: Unit) -> void:
 	_set_shadows(view)
 
 
-## Shows every queued fruit waiting on top of its castle with a countdown on its head. Battle trains one
-## at a time per side, so each timer counts the fruits ahead of it too. Display only: a preview is
+## Shows every queued fruit waiting on top of its castle with a countdown on its head. Workers and the
+## first queued fighter count down live; fighters behind it show their full train time in whole seconds, dimmed. Display only: a preview is
 ## not on the battlefield and can't be hit; Battle adds the real unit when the timer runs out.
 func _show_training() -> void:
 	for side in 2:
@@ -187,11 +214,14 @@ func _show_training() -> void:
 		for e in queue:
 			if not shown.any(func(item): return is_same(item.entry, e)):
 				shown.append(_make_preview(side, e))
-		var wait := 0.0
+		var fighter_training := false
 		for i in shown.size():
 			var item: Dictionary = shown[i]
-			wait += item.entry.left
-			item.timer.text = "%.1f" % wait
+			var is_worker: bool = battle.bal.units[item.entry.type].role == "worker"
+			var waiting := not is_worker and fighter_training
+			fighter_training = fighter_training or not is_worker
+			item.timer.text = ("%ds" % ceili(item.entry.left)) if waiting else "%.1f" % item.entry.left
+			item.timer.modulate = Color(1, 1, 1, 0.5) if waiting else Color.WHITE
 			# from the training spot at the back of the roof toward the front; full rows step away from the camera
 			var along := i % training_row
 			var back := i / training_row
@@ -241,13 +271,40 @@ func _set_shadows(view: Node3D) -> void:
 
 
 func _on_effect(kind: String, pos: float, radius: float) -> void:
+	var middle := _player_base.global_position + Vector3(pos, 0.8, 0)
+	match kind:
+		"clone":  # Battle reports the cloner's spot; the puffs go where the copies (just added) stand
+			for c in battle.units.slice(-int(battle.bal.abilities[kind].amount)):
+				_play_effect(kind, _fruit_spot(c), radius)
+		"mind_control":  # on the turned fruit, in its own crowd row
+			for u in _views:
+				if u.pos == pos and u.side != _sides[u]:
+					_sides[u] = u.side
+					_play_effect(kind, _fruit_spot(u), radius)
+					break
+		_:
+			_play_effect(kind, middle, radius)
+
+
+## The middle of a fruit's body (its view may not have moved there yet).
+func _fruit_spot(u: Unit) -> Vector3:
+	return _player_base.global_position + Vector3(u.pos, 0.8, _views[u].row_offset(u))
+
+
+## Plays effect_scenes[kind] at `at`, a position inside `parent` (default: the world). Each frees itself.
+func _play_effect(kind: String, at: Vector3, radius := 1.0, parent: Node3D = _effects) -> void:
 	if not effect_scenes.has(kind):
 		return
 	var fx: Node3D = effect_scenes[kind].instantiate()
 	if "radius" in fx:
-		fx.radius = maxf(radius, 0.8)  # mind control has no area: still show a small flash
-	fx.position = _player_base.global_position + Vector3(pos, 0.8, 0)  # Effects sits at the origin
-	_effects.add_child(fx)
+		fx.radius = maxf(radius, 0.8)  # mind control and clone have no area: still show a small one
+	fx.position = at  # Effects sits at the origin
+	parent.add_child(fx)
+
+
+func _on_ability_used(u: Unit, id: String) -> void:
+	if u.type == "archer" and battle.bal.abilities[id].kind == "buff" and _views.has(u):
+		_play_effect("power_up", Vector3.ZERO, 1.0, _views[u])  # follows the archer
 
 
 func _on_unit_removed(u: Unit) -> void:
@@ -255,6 +312,7 @@ func _on_unit_removed(u: Unit) -> void:
 	_pending_heal.erase(u)
 	_next_heal_number.erase(u)
 	_next_number.erase(u)
+	_sides.erase(u)
 	if _views.has(u):
 		_views[u].queue_free()
 		_views.erase(u)
@@ -307,6 +365,8 @@ func _show_numbers() -> void:
 		n.modulate = heal_color
 		n.position = _views[u].number_anchor() + Vector3(randf_range(-0.3, 0.3), 0, 0)
 		_effects.add_child(n)
+		if not u.is_structure:  # at most once per heal_number_interval per fruit
+			_play_effect("heal", Vector3(0, 1.0, 0), 1.0, _views[u])
 		_pending_heal.erase(u)
 		_next_heal_number[u] = now + heal_number_interval
 
@@ -329,6 +389,8 @@ func _on_shot_added(p: Dictionary) -> void:
 
 
 func _on_shot_removed(p: Dictionary) -> void:
+	if p.kind == "banana" and p.target.side != p.side:  # a fruit turned mid-flight is passed by
+		_play_effect("banana_hit", _aim_point(p.target))
 	if _shots.has(p.id):
 		_shots[p.id].node.queue_free()
 		_shots.erase(p.id)

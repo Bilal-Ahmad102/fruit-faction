@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="Mat_spark"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.35, 1, 0.45, 0.85)
+
+[sub_resource type="SphereMesh" id="Sphere_spark"]
+material = SubResource("Mat_spark")
+radius = 0.16
+height = 0.46
+radial_segments = 4
+rings = 2
+
+[sub_resource type="Gradient" id="Grad_fade"]
+offsets = PackedFloat32Array(0.5, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[node name="HealSparkle" type="CPUParticles3D"]
+cast_shadow = 0
+amount = 18
+lifetime = 0.8
+one_shot = true
+explosiveness = 0.6
+mesh = SubResource("Sphere_spark")
+emission_shape = 3
+emission_box_extents = Vector3(0.55, 0.5, 0.55)
+direction = Vector3(0, 1, 0)
+spread = 10.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 1.0
+initial_velocity_max = 2.4
+scale_amount_min = 0.6
+scale_amount_max = 1.3
+color_ramp = SubResource("Grad_fade")
+
+[connection signal="finished" from="." to="." method="queue_free"]

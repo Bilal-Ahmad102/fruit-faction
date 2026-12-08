@@ -1,29 +1,20 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://src/game/units/explosion.tscn" id="1_boom"]
+[ext_resource type="Script" path="res://src/game/units/effekseer_burst.gd" id="1_fx"]
+[ext_resource type="Resource" path="res://Assets/vfx/NextSoft01/MagicDark.efkefc" id="2_efk"]
+[ext_resource type="PackedScene" path="res://src/game/units/juice_drops.tscn" id="9_drops"]
 
-[sub_resource type="StandardMaterial3D" id="Mat_flash"]
-transparency = 1
-shading_mode = 0
-albedo_color = Color(0.7, 0.35, 1, 0.5)
+[node name="MindControlFlash" type="Node3D"]
+script = ExtResource("1_fx")
+effect_radius = 1.2
+size = 2.0
+play_speed = 1.2
+lifetime = 1.8
 
-[sub_resource type="StandardMaterial3D" id="Mat_drop"]
-albedo_color = Color(0.7, 0.35, 1, 1)
-emission_enabled = true
-emission = Color(0.7, 0.35, 1, 1)
-emission_energy_multiplier = 0.4
+[node name="Emitter" type="EffekseerEmitter3D" parent="."]
+effect = ExtResource("2_efk")
+autoplay = false
 
-[sub_resource type="SphereMesh" id="Sphere_drop"]
-material = SubResource("Mat_drop")
-radius = 0.08
-height = 0.16
-radial_segments = 6
-rings = 3
-
-[node name="MindControlFlash" instance=ExtResource("1_boom")]
-
-[node name="Flash" parent="." index="0"]
-surface_material_override/0 = SubResource("Mat_flash")
-
-[node name="Juice" parent="." index="1"]
-mesh = SubResource("Sphere_drop")
+[node name="Drops" parent="." instance=ExtResource("9_drops")]
+amount = 30
+color = Color(0.85, 0.25, 1, 1)

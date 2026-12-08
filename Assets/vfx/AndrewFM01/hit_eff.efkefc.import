@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://b2ytxapmhu4ym"
+path="res://.godot/imported/hit_eff.efkefc-89a9f9b10724d9ca2641ecfe8bc893da.res"
+
+[deps]
+
+source_file="res://Assets/vfx/AndrewFM01/hit_eff.efkefc"
+dest_files=["res://.godot/imported/hit_eff.efkefc-89a9f9b10724d9ca2641ecfe8bc893da.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

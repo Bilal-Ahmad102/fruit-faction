@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://dcr7vcja6eyrc"
+path="res://.godot/imported/PowerUp.efkefc-090876eca96e14edfe6044a74c74b2fc.res"
+
+[deps]
+
+source_file="res://Assets/vfx/NextSoft01/PowerUp.efkefc"
+dest_files=["res://.godot/imported/PowerUp.efkefc-090876eca96e14edfe6044a74c74b2fc.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

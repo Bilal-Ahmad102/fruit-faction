@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="Mat_dust"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.72, 0.6, 0.42, 0.8)
+
+[sub_resource type="SphereMesh" id="Sphere_dust"]
+material = SubResource("Mat_dust")
+radius = 0.45
+height = 0.9
+radial_segments = 8
+rings = 4
+
+[sub_resource type="Gradient" id="Grad_fade"]
+offsets = PackedFloat32Array(0.4, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[node name="DustPuff" type="CPUParticles3D"]
+cast_shadow = 0
+amount = 24
+lifetime = 1.0
+one_shot = true
+explosiveness = 0.95
+mesh = SubResource("Sphere_dust")
+emission_shape = 3
+emission_box_extents = Vector3(0.7, 0.1, 0.9)
+direction = Vector3(0, 0.4, 0)
+spread = 180.0
+flatness = 0.7
+gravity = Vector3(0, 0.6, 0)
+initial_velocity_min = 1.5
+initial_velocity_max = 3.0
+damping_min = 2.0
+damping_max = 3.0
+scale_amount_min = 0.6
+scale_amount_max = 1.5
+color_ramp = SubResource("Grad_fade")
+
+[connection signal="finished" from="." to="." method="queue_free"]
