@@ -1,12 +1,12 @@
 # Story 010: Effekseer explosion for the Suicide Bomber
 
 > **Epic**: Fruit Faction
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: Visual/Feel
 > **Estimate**: M
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: 2026-12-07
+> **Last Updated**: 2026-12-09
 
 ## Context
 
@@ -85,3 +85,16 @@
 
 - Depends on: None
 - Unlocks: None
+
+## Completion Notes
+**Completed**: 2026-12-09
+**Criteria**: 7/7 passing (Discord desktop and phone: owner's report, no screenshot)
+**Deviations**: Advisory: the new explosion has its own flash and juice (the criterion said it replaces them; owner asked for more juice)
+**Test Evidence**: `production/qa/evidence/story-010-effekseer-bomber-explosion/` and `story-010-effekseer-bomber-explosion-evidence.md`; tests waived at qa.level minimal
+**Reviewed by**: self, no independent review
+
+## Calls beyond the design
+- ToonHit sample, slow start fast-forwarded (`bomber_explosion.gd`) · kept 2026-12-09
+- Blast drawn 1.35x the radius setting (`burst_size`) · kept 2026-12-09
+- Added flash, shockwave ring, juice and peel (`bomber_explosion.tscn`) · kept 2026-12-09
+- Camera shake 0.45 for 0.4 s (`bomber_explosion.gd`) · kept 2026-12-09
