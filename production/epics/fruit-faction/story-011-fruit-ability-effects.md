@@ -1,12 +1,12 @@
 # Story 011: Ability effects for the other fruits
 
 > **Epic**: Fruit Faction
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: Visual/Feel
 > **Estimate**: L
 > **Manifest Version**: N/A (minimal — no control manifest)
-> **Last Updated**: 2026-12-08
+> **Last Updated**: 2026-12-09
 
 ## Context
 
@@ -93,3 +93,16 @@
 
 - Depends on: `production/epics/fruit-faction/story-010-effekseer-bomber-explosion.md`
 - Unlocks: None
+
+## Completion Notes
+**Completed**: 2026-12-09
+**Criteria**: 9/9 passing (Multi Arrows, tower dust, Discord and phone: owner's report, no screenshot)
+**Deviations**: Advisory: built before story 010's web check (owner's choice); a banana burst can show when its target already died
+**Test Evidence**: `production/qa/evidence/story-011-fruit-ability-effects/` and `story-011-fruit-ability-effects-evidence.md`; tests waived at qa.level minimal
+**Reviewed by**: self, no independent review
+
+## Calls beyond the design
+- Only mind control, archer glow and banana hit use Effekseer, the rest Godot particles; meteors are orange ovals landing 0.3 s after damage (`src/game/units/*.tscn`) · kept 2026-12-09
+- Archer glow is red and plays once at cast (`power_up.tscn`) · kept 2026-12-09
+- Heal sparkle once per `heal_number_interval`, none on walls or towers (`test_areana.gd`) · kept 2026-12-09
+- Enemy keeps its cream tint, yours has none; one juice colour per ability (`lane_unit_view.gd`, effect scenes) · kept 2026-12-09
