@@ -62,14 +62,15 @@ Destroy the enemy castle to win a round; you lose it if yours falls. A match is 
 - [x] Workers train at the same time as fighters
 - [x] Army count and training progress shown on screen
 - [x] Each side's units look different
-- [ ] Effekseer explosion for the Suicide Bomber
-- [ ] Ability effects for the other fruits
+- [x] Effekseer explosion for the Suicide Bomber
+- [x] Ability effects for the other fruits
+- [x] Home page, profile page and leaderboard (this device)
 
 ## Out of scope
 For the future, not now:
 - Multiplayer
 - Aimed (ground-targeted) poison and meteor shower
-- Saving progress
+- Saving progress (apart from profile stats and the leaderboard)
 - More than one lane
 
 ## Build order

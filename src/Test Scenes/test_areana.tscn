@@ -29,6 +29,15 @@
 [ext_resource type="PackedScene" path="res://src/game/units/banana_hit.tscn" id="27_bananahit"]
 [ext_resource type="PackedScene" path="res://src/game/units/heal_sparkle.tscn" id="28_heal"]
 [ext_resource type="PackedScene" path="res://src/game/units/dust_puff.tscn" id="29_dust"]
+[ext_resource type="Script" path="res://src/ui/profile_page.gd" id="30_profile"]
+[ext_resource type="Script" path="res://src/ui/leaderboard_page.gd" id="31_board"]
+[ext_resource type="Texture2D" path="res://src/ui/avatars/worker.png" id="av_worker"]
+[ext_resource type="Texture2D" path="res://src/ui/avatars/archer.png" id="av_archer"]
+[ext_resource type="Texture2D" path="res://src/ui/avatars/twin_blader.png" id="av_twin_blader"]
+[ext_resource type="Texture2D" path="res://src/ui/avatars/healer.png" id="av_healer"]
+[ext_resource type="Texture2D" path="res://src/ui/avatars/bomber.png" id="av_bomber"]
+[ext_resource type="Texture2D" path="res://src/ui/avatars/cloner.png" id="av_cloner"]
+[ext_resource type="Texture2D" path="res://src/ui/avatars/spell_caster.png" id="av_spell_caster"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ir3s7"]
 albedo_texture = ExtResource("1_0o0gf")
@@ -54,6 +63,20 @@ sky = SubResource("Sky_res")
 ambient_light_source = 3
 ambient_light_energy = 0.5
 tonemap_mode = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_picked"]
+bg_color = Color(0.3, 0.26, 0.12, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(1, 0.85, 0.3, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="ButtonGroup" id="ButtonGroup_avatar"]
 
 [node name="test_areana" type="Node3D" unique_id=1664140330]
 script = ExtResource("1_ir3s7")
@@ -1020,7 +1043,7 @@ layout_mode = 2
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 8
 theme_override_font_sizes/font_size = 18
-text = "Buy fruits with the buttons at the bottom.\nRight double click (or long press) a fruit for its abilities and upgrades."
+text = "Buy fruits with the buttons at the bottom.\nRight click (or long press) a fruit for its abilities and upgrades."
 horizontal_alignment = 1
 
 [node name="PlayButton" type="Button" parent="CanvasLayer/Control/StartScreen/Center/Box"]
@@ -1030,6 +1053,387 @@ size_flags_horizontal = 4
 focus_mode = 0
 theme_override_font_sizes/font_size = 28
 text = "Play"
+
+[node name="Pages" type="HBoxContainer" parent="CanvasLayer/Control/StartScreen/Center/Box"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 18
+
+[node name="ProfileButton" type="Button" parent="CanvasLayer/Control/StartScreen/Center/Box/Pages"]
+custom_minimum_size = Vector2(260, 64)
+layout_mode = 2
+size_flags_horizontal = 4
+focus_mode = 0
+theme_override_font_sizes/font_size = 28
+text = "Profile"
+
+[node name="LeaderboardButton" type="Button" parent="CanvasLayer/Control/StartScreen/Center/Box/Pages"]
+custom_minimum_size = Vector2(260, 64)
+layout_mode = 2
+size_flags_horizontal = 4
+focus_mode = 0
+theme_override_font_sizes/font_size = 28
+text = "Leaderboard"
+
+[node name="ProfilePage" type="ColorRect" parent="CanvasLayer/Control"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.05, 0.07, 0.1, 1)
+script = ExtResource("30_profile")
+
+[node name="Center" type="CenterContainer" parent="CanvasLayer/Control/ProfilePage"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Box" type="VBoxContainer" parent="CanvasLayer/Control/ProfilePage/Center"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="Title" type="Label" parent="CanvasLayer/Control/ProfilePage/Center/Box"]
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 44
+text = "Profile"
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+horizontal_alignment = 1
+
+[node name="NameEdit" type="LineEdit" parent="CanvasLayer/Control/ProfilePage/Center/Box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(360, 56)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 28
+placeholder_text = "Your name"
+alignment = 1
+
+[node name="Avatars" type="HBoxContainer" parent="CanvasLayer/Control/ProfilePage/Center/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 10
+
+[node name="worker" type="Button" parent="CanvasLayer/Control/ProfilePage/Center/Box/Avatars"]
+custom_minimum_size = Vector2(112, 128)
+layout_mode = 2
+focus_mode = 0
+toggle_mode = true
+button_group = SubResource("ButtonGroup_avatar")
+theme_override_font_sizes/font_size = 16
+theme_override_styles/pressed = SubResource("StyleBox_picked")
+theme_override_styles/hover_pressed = SubResource("StyleBox_picked")
+text = "Guava"
+icon = ExtResource("av_worker")
+icon_alignment = 1
+vertical_icon_alignment = 0
+expand_icon = true
+
+[node name="archer" type="Button" parent="CanvasLayer/Control/ProfilePage/Center/Box/Avatars"]
+custom_minimum_size = Vector2(112, 128)
+layout_mode = 2
+focus_mode = 0
+toggle_mode = true
+button_group = SubResource("ButtonGroup_avatar")
+theme_override_font_sizes/font_size = 16
+theme_override_styles/pressed = SubResource("StyleBox_picked")
+theme_override_styles/hover_pressed = SubResource("StyleBox_picked")
+text = "Watermelon"
+icon = ExtResource("av_archer")
+icon_alignment = 1
+vertical_icon_alignment = 0
+expand_icon = true
+
+[node name="twin_blader" type="Button" parent="CanvasLayer/Control/ProfilePage/Center/Box/Avatars"]
+custom_minimum_size = Vector2(112, 128)
+layout_mode = 2
+focus_mode = 0
+toggle_mode = true
+button_group = SubResource("ButtonGroup_avatar")
+theme_override_font_sizes/font_size = 16
+theme_override_styles/pressed = SubResource("StyleBox_picked")
+theme_override_styles/hover_pressed = SubResource("StyleBox_picked")
+text = "Banana"
+icon = ExtResource("av_twin_blader")
+icon_alignment = 1
+vertical_icon_alignment = 0
+expand_icon = true
+
+[node name="healer" type="Button" parent="CanvasLayer/Control/ProfilePage/Center/Box/Avatars"]
+custom_minimum_size = Vector2(112, 128)
+layout_mode = 2
+focus_mode = 0
+toggle_mode = true
+button_group = SubResource("ButtonGroup_avatar")
+theme_override_font_sizes/font_size = 16
+theme_override_styles/pressed = SubResource("StyleBox_picked")
+theme_override_styles/hover_pressed = SubResource("StyleBox_picked")
+text = "Grape"
+icon = ExtResource("av_healer")
+icon_alignment = 1
+vertical_icon_alignment = 0
+expand_icon = true
+
+[node name="bomber" type="Button" parent="CanvasLayer/Control/ProfilePage/Center/Box/Avatars"]
+custom_minimum_size = Vector2(112, 128)
+layout_mode = 2
+focus_mode = 0
+toggle_mode = true
+button_group = SubResource("ButtonGroup_avatar")
+theme_override_font_sizes/font_size = 16
+theme_override_styles/pressed = SubResource("StyleBox_picked")
+theme_override_styles/hover_pressed = SubResource("StyleBox_picked")
+text = "Orange"
+icon = ExtResource("av_bomber")
+icon_alignment = 1
+vertical_icon_alignment = 0
+expand_icon = true
+
+[node name="cloner" type="Button" parent="CanvasLayer/Control/ProfilePage/Center/Box/Avatars"]
+custom_minimum_size = Vector2(112, 128)
+layout_mode = 2
+focus_mode = 0
+toggle_mode = true
+button_group = SubResource("ButtonGroup_avatar")
+theme_override_font_sizes/font_size = 16
+theme_override_styles/pressed = SubResource("StyleBox_picked")
+theme_override_styles/hover_pressed = SubResource("StyleBox_picked")
+text = "Plum"
+icon = ExtResource("av_cloner")
+icon_alignment = 1
+vertical_icon_alignment = 0
+expand_icon = true
+
+[node name="spell_caster" type="Button" parent="CanvasLayer/Control/ProfilePage/Center/Box/Avatars"]
+custom_minimum_size = Vector2(112, 128)
+layout_mode = 2
+focus_mode = 0
+toggle_mode = true
+button_group = SubResource("ButtonGroup_avatar")
+theme_override_font_sizes/font_size = 16
+theme_override_styles/pressed = SubResource("StyleBox_picked")
+theme_override_styles/hover_pressed = SubResource("StyleBox_picked")
+text = "Strawberry"
+icon = ExtResource("av_spell_caster")
+icon_alignment = 1
+vertical_icon_alignment = 0
+expand_icon = true
+
+[node name="Stats" type="GridContainer" parent="CanvasLayer/Control/ProfilePage/Center/Box"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/h_separation = 48
+columns = 2
+
+[node name="WonName" type="Label" parent="CanvasLayer/Control/ProfilePage/Center/Box/Stats"]
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 22
+text = "Matches won"
+
+[node name="Won" type="Label" parent="CanvasLayer/Control/ProfilePage/Center/Box/Stats"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 22
+text = "0"
+horizontal_alignment = 2
+
+[node name="LostName" type="Label" parent="CanvasLayer/Control/ProfilePage/Center/Box/Stats"]
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 22
+text = "Matches lost"
+
+[node name="Lost" type="Label" parent="CanvasLayer/Control/ProfilePage/Center/Box/Stats"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 22
+text = "0"
+horizontal_alignment = 2
+
+[node name="FastestName" type="Label" parent="CanvasLayer/Control/ProfilePage/Center/Box/Stats"]
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 22
+text = "Fastest win"
+
+[node name="Fastest" type="Label" parent="CanvasLayer/Control/ProfilePage/Center/Box/Stats"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 22
+text = "0"
+horizontal_alignment = 2
+
+[node name="HighestName" type="Label" parent="CanvasLayer/Control/ProfilePage/Center/Box/Stats"]
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 22
+text = "Highest level beaten"
+
+[node name="Highest" type="Label" parent="CanvasLayer/Control/ProfilePage/Center/Box/Stats"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 22
+text = "0"
+horizontal_alignment = 2
+
+[node name="TrainedName" type="Label" parent="CanvasLayer/Control/ProfilePage/Center/Box/Stats"]
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 22
+text = "Fruits trained"
+
+[node name="Trained" type="Label" parent="CanvasLayer/Control/ProfilePage/Center/Box/Stats"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 22
+text = "0"
+horizontal_alignment = 2
+
+[node name="DefeatedName" type="Label" parent="CanvasLayer/Control/ProfilePage/Center/Box/Stats"]
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 22
+text = "Enemies defeated"
+
+[node name="Defeated" type="Label" parent="CanvasLayer/Control/ProfilePage/Center/Box/Stats"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 22
+text = "0"
+horizontal_alignment = 2
+
+[node name="BackButton" type="Button" parent="CanvasLayer/Control/ProfilePage/Center/Box"]
+custom_minimum_size = Vector2(260, 64)
+layout_mode = 2
+size_flags_horizontal = 4
+focus_mode = 0
+theme_override_font_sizes/font_size = 28
+text = "Back"
+
+[node name="LeaderboardPage" type="ColorRect" parent="CanvasLayer/Control"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.05, 0.07, 0.1, 1)
+script = ExtResource("31_board")
+
+[node name="Center" type="CenterContainer" parent="CanvasLayer/Control/LeaderboardPage"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Box" type="VBoxContainer" parent="CanvasLayer/Control/LeaderboardPage/Center"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="Title" type="Label" parent="CanvasLayer/Control/LeaderboardPage/Center/Box"]
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 44
+text = "Fastest wins"
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+horizontal_alignment = 1
+
+[node name="Empty" type="Label" parent="CanvasLayer/Control/LeaderboardPage/Center/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 22
+text = "No wins yet. Win a match to get on the board."
+horizontal_alignment = 1
+
+[node name="Table" type="GridContainer" parent="CanvasLayer/Control/LeaderboardPage/Center/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/h_separation = 40
+columns = 5
+
+[node name="HeadRank" type="Label" parent="CanvasLayer/Control/LeaderboardPage/Center/Box/Table"]
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 22
+text = "#"
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+
+[node name="HeadName" type="Label" parent="CanvasLayer/Control/LeaderboardPage/Center/Box/Table"]
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 22
+text = "Name"
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+
+[node name="HeadLevel" type="Label" parent="CanvasLayer/Control/LeaderboardPage/Center/Box/Table"]
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 22
+text = "Level"
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+
+[node name="HeadTime" type="Label" parent="CanvasLayer/Control/LeaderboardPage/Center/Box/Table"]
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 22
+text = "Time"
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+
+[node name="HeadDate" type="Label" parent="CanvasLayer/Control/LeaderboardPage/Center/Box/Table"]
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 22
+text = "Date"
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+
+[node name="BackButton" type="Button" parent="CanvasLayer/Control/LeaderboardPage/Center/Box"]
+custom_minimum_size = Vector2(260, 64)
+layout_mode = 2
+size_flags_horizontal = 4
+focus_mode = 0
+theme_override_font_sizes/font_size = 28
+text = "Back"
 
 [node name="EndScreen" type="ColorRect" parent="CanvasLayer/Control"]
 unique_name_in_owner = true
@@ -1118,3 +1522,7 @@ text = "Main Menu"
 [connection signal="pressed" from="CanvasLayer/Control/EndScreen/Center/Box/NextRoundButton" to="." method="next_round"]
 [connection signal="pressed" from="CanvasLayer/Control/EndScreen/Center/Box/PlayAgainButton" to="." method="play_again"]
 [connection signal="pressed" from="CanvasLayer/Control/EndScreen/Center/Box/MenuButton" to="." method="main_menu"]
+[connection signal="pressed" from="CanvasLayer/Control/StartScreen/Center/Box/Pages/ProfileButton" to="." method="show_profile"]
+[connection signal="pressed" from="CanvasLayer/Control/StartScreen/Center/Box/Pages/LeaderboardButton" to="." method="show_leaderboard"]
+[connection signal="pressed" from="CanvasLayer/Control/ProfilePage/Center/Box/BackButton" to="." method="show_home"]
+[connection signal="pressed" from="CanvasLayer/Control/LeaderboardPage/Center/Box/BackButton" to="." method="show_home"]

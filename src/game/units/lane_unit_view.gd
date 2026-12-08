@@ -14,6 +14,8 @@ const SPREAD := 2.0  ## world units of sideways crowd spread; visual only, never
 
 ## Overlay alpha: how strongly the model takes its team colour. Model stays recognisable, side shows on a phone.
 const TINT := 0.45
+const HOVER := Color(1, 1, 1, 0.4)  ## overlay on the fruit under the pointer
+const HOVER_RING := 1.4             ## how much its ring grows
 static var _mats := {}  ## shared by every unit: "kind:colour" -> material
 
 var unit: Unit
@@ -65,6 +67,17 @@ func _apply_team_colors() -> void:
 		mi.material_overlay = _mat("tint", c) if unit.side == 1 else null
 
 
+## Brightens the model and widens the ring while the pointer is on this fruit.
+func set_highlight(on: bool) -> void:
+	for ring in [_player_ring, _enemy_ring]:
+		ring.scale *= HOVER_RING if on else 1.0 / HOVER_RING
+	if not on and team_colors.size() == 2:
+		_apply_team_colors()
+		return
+	for mi in pivot.find_children("*", "MeshInstance3D", true, false):
+		mi.material_overlay = _mat("hover", HOVER) if on else null
+
+
 func _mat(kind: String, c: Color) -> StandardMaterial3D:
 	var key := "%s:%s" % [kind, c.to_html()]
 	if not _mats.has(key):
@@ -74,9 +87,9 @@ func _mat(kind: String, c: Color) -> StandardMaterial3D:
 		if kind == "bar":
 			m.no_depth_test = true
 			m.render_priority = 2
-		elif kind == "tint":
+		elif kind == "tint" or kind == "hover":
 			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-			m.albedo_color.a = TINT
+			m.albedo_color.a = TINT if kind == "tint" else c.a
 		_mats[key] = m
 	return _mats[key]
 
