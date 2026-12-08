@@ -23,4 +23,4 @@
 | 009 | Team colours | Visual/Feel | Complete | N/A |
 | 010 | Effekseer explosion for the Suicide Bomber | Visual/Feel | Complete | N/A |
 | 011 | Ability effects for the other fruits | Visual/Feel | Complete | N/A |
-| 012 | Home page, profile page and leaderboard | UI | Ready | N/A |
+| 012 | Home page, profile page and leaderboard | UI | Complete | N/A |

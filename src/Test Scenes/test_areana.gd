@@ -1,6 +1,6 @@
 extends Node3D
 ## Test arena: buy any of the 7 fruit units. The enemy side is played by EnemyAI, or by hand with its
-## buy buttons when enemy_ai is off. Right double click (or long press) on a unit opens its menu:
+## buy buttons when enemy_ai is off. Right click (or long press) on a unit opens its menu:
 ## abilities, building walls and towers, upgrades. Destroying a castle ends the round; a match is best of
 ## three (design/game-brief.md). Winning a match moves to the next level's computer (data/levels.csv).
 ## Layout, UI and buy buttons live in test_areana.tscn. Rules come from Battle, numbers from data/*.csv.
@@ -24,7 +24,7 @@ const ROUNDS_TO_WIN := 2  ## round wins that decide the match
 ## Fruits cast sun shadows. Always off in web and phone builds: shadows double the draw calls.
 @export var unit_shadows := true
 @export_group("Unit menu")
-@export var pick_radius := 56.0      ## px from a unit's middle that a click or touch still picks it
+@export var pick_radius := 80.0      ## px from a unit's middle that a click or touch still picks it
 @export var long_press_time := 0.5   ## seconds a touch must be held to open the menu
 @export var menu_offset := Vector2(36, -60)  ## px from the unit to the menu's top-left corner
 @export_group("")
@@ -53,7 +53,11 @@ const ROUNDS_TO_WIN := 2  ## round wins that decide the match
 ## Where fruits in training wait: on top of each castle, at the back. Move the markers in the editor.
 @onready var _training_spots: Array[Node3D] = [$Lane/PlayerTrainingSpot, $Lane/EnemyTrainingSpot]
 
+## This match's playing time and counts; static so they survive the reload between rounds.
+static var _match := {time = 0.0, trained = 0, defeated = 0}
+
 var battle: Battle
+var _profile: Profile
 var _views := {}  ## Unit -> unit view
 var _sides := {}  ## Unit -> side last seen, to tell which fruit mind control just turned
 var _pending_damage := {}  ## Unit -> damage not shown yet
@@ -70,6 +74,8 @@ static var _level := 1     ## the computer's level; static, not saved: back to 1
 var _menu_unit: Unit       ## whose menu is open, or null
 var _press_at := -1.0      ## when the current left press / touch started, -1 when none
 var _press_pos := Vector2.ZERO
+var _hovered: Unit          ## unit highlighted under the pointer, or null
+var _pointer := Vector2(-1000, -1000)  ## where the mouse or finger last was
 var _targeting := ""       ## ability waiting for the player to pick enemies (mind control), or ""
 var _target_caster: Unit
 var _targets: Array[Unit] = []
@@ -79,6 +85,7 @@ func _ready() -> void:
 	if OS.is_debug_build():  # editor and debug exports only, never the released game
 		_add_dev_gold_button()
 	_show_score()
+	_profile = Profile.load_file()
 	var bal := Balance.load_dir("res://data")
 	if not bal.errors.is_empty():
 		_show_message("Balance data has errors:\n" + "\n".join(bal.errors), 0.0)
@@ -135,6 +142,8 @@ func _physics_process(delta: float) -> void:
 	if battle and _playing:
 		if _ai:
 			_ai.step(delta)
+		if battle.winner < 0:
+			_match.time += delta
 		battle.step(delta)
 
 
@@ -156,6 +165,7 @@ func _process(_delta: float) -> void:
 	_move_shots()
 	_show_training()
 	_update_menu()
+	_update_hover()
 	if _press_at >= 0.0 and Time.get_ticks_msec() / 1000.0 - _press_at >= long_press_time:
 		_press_at = -1.0
 		_open_menu(_unit_at(_press_pos))
@@ -174,6 +184,8 @@ func _on_unit_added(u: Unit) -> void:
 	if u.type == "castle":  # the castles are the CSG bases already in the scene
 		return
 	_sides[u] = u.side
+	if u.side == 0 and not u.is_structure:
+		_match.trained += 1  # clones are taken off again in _on_effect
 	if not unit_scenes.has(u.type):
 		push_warning("No scene set for unit type '%s' in unit_scenes." % u.type)
 		return
@@ -276,6 +288,8 @@ func _on_effect(kind: String, pos: float, radius: float) -> void:
 		"clone":  # Battle reports the cloner's spot; the puffs go where the copies (just added) stand
 			for c in battle.units.slice(-int(battle.bal.abilities[kind].amount)):
 				_play_effect(kind, _fruit_spot(c), radius)
+				if c.side == 0:
+					_match.trained -= 1
 		"mind_control":  # on the turned fruit, in its own crowd row
 			for u in _views:
 				if u.pos == pos and u.side != _sides[u]:
@@ -319,6 +333,9 @@ func _on_unit_removed(u: Unit) -> void:
 
 
 func _on_damaged(u: Unit, amount: float) -> void:
+	# a fruit's last hit (Battle never hurts the dead); a bomber whose fuse ran out was not defeated by you
+	if u.hp <= 0.0 and u.side == 1 and not u.is_structure and not (u.state == "explode" and u.work_timer <= 0.0):
+		_match.defeated += 1
 	if u.state == "explode" and u.hp <= 0.0:  # a bomber popping itself: the blast says it all
 		return
 	_pending_damage[u] = _pending_damage.get(u, 0.0) + amount
@@ -415,11 +432,13 @@ func _move_shots() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if battle == null:
 		return
+	if event is InputEventMouse:
+		_pointer = event.position
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
 			if _targeting != "":
 				_cast_on_targets()
-			elif event.double_click:
+			else:
 				_open_menu(_unit_at(event.position))
 		elif event.button_index == MOUSE_BUTTON_LEFT:
 			if not event.pressed:
@@ -439,13 +458,30 @@ func _unhandled_input(event: InputEvent) -> void:
 			close_menu()
 
 
+## Highlights what a click would pick; nothing while the pointer is on a button or panel.
+func _update_hover() -> void:
+	var u: Unit = null
+	if get_viewport().gui_get_hovered_control() == null and battle.winner < 0:
+		u = _unit_at(_pointer)
+	if u == _hovered:
+		return
+	if _hovered != null and _views.has(_hovered):
+		_views[_hovered].set_highlight(false)
+	_hovered = u
+	if u != null:
+		_views[u].set_highlight(true)
+
+
 ## The living unit (not wall or tower) drawn nearest a screen point, within pick_radius, or null.
+## Only units a click can act on: yours (both sides with the computer off), or enemies while targeting.
 func _unit_at(screen: Vector2) -> Unit:
 	var cam := get_viewport().get_camera_3d()
 	var best: Unit = null
 	var best_d := pick_radius
 	for u in _views:
 		if not u.alive or u.is_structure:
+			continue
+		if (u.side == _target_caster.side) if _targeting != "" else not _controls(u):
 			continue
 		var world: Vector3 = _views[u].global_position + Vector3(0, 0.8, 0)
 		if cam.is_position_behind(world):
@@ -550,6 +586,35 @@ func _update_target_bar() -> void:
 	%TargetBar.show()
 
 
+# --- Home, profile and leaderboard ------------------------------------------------
+
+## Called by the home page's Profile button.
+func show_profile() -> void:
+	%StartScreen.hide()
+	%ProfilePage.open(_profile)
+
+
+## Called by the home page's Leaderboard button.
+func show_leaderboard() -> void:
+	%StartScreen.hide()
+	%LeaderboardPage.open(_profile)
+
+
+## Called by the Back buttons.
+func show_home() -> void:
+	%ProfilePage.hide()
+	%LeaderboardPage.hide()
+	%StartScreen.show()
+
+
+## Saves a decided match. Not with the computer off, nor with the start screen off (test tools).
+func _record_match(is_win: bool, level: int) -> void:
+	if enemy_ai and show_start_screen:
+		_profile.record_match(is_win, level, _match.time, _match.trained, _match.defeated,
+			Time.get_date_string_from_system())
+		_profile.save()
+
+
 # --- Match flow -------------------------------------------------------------------
 
 ## Called by the start screen's Play button.
@@ -566,14 +631,19 @@ func next_round() -> void:
 
 ## Called by the end screen: a new match at 0-0, skipping the start screen.
 func play_again() -> void:
-	_rounds_won.fill(0)
+	_reset_match()
 	next_round()
 
 
 ## Called by the end screen: back to the start screen, with the round tally cleared.
 func main_menu() -> void:
-	_rounds_won.fill(0)
+	_reset_match()
 	get_tree().reload_current_scene()
+
+
+func _reset_match() -> void:
+	_rounds_won.fill(0)
+	_match = {time = 0.0, trained = 0, defeated = 0}
 
 
 func _on_side_lost(side: int) -> void:
@@ -584,6 +654,8 @@ func _on_side_lost(side: int) -> void:
 	_show_score()
 	var decided := _rounds_won[round_winner] >= ROUNDS_TO_WIN
 	if decided:
+		# deferred: a blast that fells the castle is still killing fruits; _level is read now
+		_record_match.call_deferred(round_winner == 0, _level)
 		if round_winner == 0:  # the next match is one level up; the last level repeats
 			_level = mini(_level + 1, battle.bal.levels.size())
 		%ResultLabel.text = "You win!" if side == 1 else "Defeat"
