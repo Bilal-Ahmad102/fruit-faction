@@ -5,6 +5,7 @@ extends Node3D
 ## three (design/game-brief.md). Winning a match moves to the next level's computer (data/levels.csv).
 ## Layout, UI and buy buttons live in test_areana.tscn. Rules come from Battle, numbers from data/*.csv.
 
+const Bomber := preload("res://src/game/units/bomber_explosion.gd")  ## holds the screen-shake switch
 const ROUNDS_TO_WIN := 2  ## round wins that decide the match
 
 ## Which scene draws each unit type (units.csv id -> scene). Set in the Inspector.
@@ -43,6 +44,40 @@ const ROUNDS_TO_WIN := 2  ## round wins that decide the match
 ## At most one number per unit this often; hits in between add up (keeps poison ticks readable).
 @export var number_interval := 0.3
 
+@export_group("Juice")  ## design/polish/03-juice.md, story 013
+@export var drops_scene: PackedScene = preload("res://src/game/units/juice_drops.tscn")
+## Hit drops, splats and castle chunks by fruit (units.csv id); other types use `default_fruit_color`.
+@export var fruit_colors := {
+	"worker": Color(0.55, 0.85, 0.3), "archer": Color(0.95, 0.3, 0.3), "twin_blader": Color(1.0, 0.8, 0.2),
+	"healer": Color(0.95, 0.5, 0.75), "bomber": Color(0.25, 0.25, 0.3), "cloner": Color(0.7, 0.45, 0.9),
+	"spell_caster": Color(0.35, 0.55, 1.0)}
+@export var default_fruit_color := Color(1, 0.6, 0.2)
+@export var max_hit_effects := 12      ## hit flashes and drop splashes alive at once; more hits show nothing extra
+@export var hit_flash_time := 0.09     ## seconds a hit turns the fruit white
+@export var hit_drop_amount := 3       ## drops per hit
+@export var hit_drop_size := 0.6       ## drop size compared with the ability splashes
+@export var splat_size := 1.1          ## world units across
+@export var splat_hold := 1.5          ## seconds a splat stays at full strength
+@export var splat_fade := 1.5          ## seconds it then takes to fade away
+@export var splat_alpha := 0.8
+@export var gold_number_color := Color(1.0, 0.8, 0.1)
+@export var gold_bump_scale := 1.3     ## the gold counter's size at the top of its bump
+@export var gold_bump_time := 0.2      ## seconds a bump takes, out and back
+@export var castle_chunk_color := Color(0.55, 0.4, 0.28)
+@export var castle_chunk_amount := 6
+@export var castle_fx_interval := 0.25  ## seconds between castle shakes and chunk drops (a castle is hit constantly)
+@export var castle_shake_strength := 0.12  ## world units the castle jolts
+@export var castle_shake_time := 0.15
+@export var castle_lag_delay := 0.4    ## seconds the white health lag waits before it drains
+@export var castle_lag_speed := 0.6    ## health fractions per second it drains
+@export var fall_time_scale := 0.3     ## game speed when a castle falls (Engine.time_scale: both sides slow alike)
+@export var fall_slow_time := 1.0      ## real seconds the slow motion lasts
+@export var fall_burst_amount := 50
+@export var fall_burst_size := 2.0
+@export var fall_shake_strength := 0.6  ## camera offset, world units
+@export var fall_shake_time := 0.6
+@export_group("")
+
 @onready var _player_base: Marker3D = $Lane/PlayerBase
 @onready var _enemy_base: Marker3D = $Lane/EnemyBase
 @onready var _player_mine: Marker3D = $Lane/PlayerMineSpot
@@ -66,7 +101,18 @@ var _next_heal_number := {}  ## Unit -> time (s) its next heal number may show
 var _shots := {}           ## projectile id -> {p, node, from: Vector3, distance}
 var _training := [[], []]  ## per side, in queue order: {entry, view, timer} for each fruit in training
 var _next_number := {}     ## Unit -> time (s) its next number may show
+var _hit_effects := 0      ## hit flashes and drop splashes alive now (capped by max_hit_effects)
+var _splat_mats := {}      ## colour -> shared splat material
+var _castle_nodes: Array[Node3D] = []
+var _castle_rest: Array[Vector3] = []
+var _castle_shake := [0.0, 0.0]    ## seconds of castle shake left
+var _castle_next_fx := [0.0, 0.0]  ## time (s) the next castle shake and chunks may happen
+var _lag_bars: Array[Node3D] = []  ## the white bar behind each castle bar that drains slowly
+var _lag := [1.0, 1.0]             ## health fraction the white bar shows
+var _lag_hold := [0.0, 0.0]
+var _bump_tween: Tween
 var _ai: EnemyAI
+var audio := AudioManager.new()  ## sounds and music, fed by Battle's signals
 var _playing := false      ## the battle runs only between Play and the end of the match
 static var _skip_start_once := false  ## Next Round and Play Again reload the scene straight into a fight
 static var _rounds_won: Array[int] = [0, 0]  ## per side; static so it survives the reload between rounds
@@ -97,6 +143,8 @@ func _ready() -> void:
 	if not is_equal_approx(_enemy_base.global_position.x - _enemy_mine.global_position.x, bal.cfg.mine_offset):
 		push_warning("PlayerMineSpot and EnemyMineSpot are not the same distance from their bases; using the player's.")
 	battle = Battle.new(bal)
+	add_child(audio)
+	audio.connect_battle(battle)
 	battle.unit_added.connect(_on_unit_added)
 	battle.unit_removed.connect(_on_unit_removed)
 	battle.side_lost.connect(_on_side_lost)
@@ -107,6 +155,7 @@ func _ready() -> void:
 	battle.projectile_removed.connect(_on_shot_removed)
 	battle.effect.connect(_on_effect)
 	battle.ability_used.connect(_on_ability_used)
+	battle.gold_delivered.connect(_on_gold_delivered)
 	battle.place_castles()
 	%Level.text = "Level %d" % _level
 	if enemy_ai:
@@ -117,12 +166,150 @@ func _ready() -> void:
 			n.visible = not enemy_ai
 	if show_start_screen and not _skip_start_once:
 		%StartScreen.show()
+		audio.set_music("menu")
 	else:
 		start_match()
 	_skip_start_once = false
 	for side in 2:
 		_castle_bars[side].get_node("PlayerFill").visible = side == 0
 		_castle_bars[side].get_node("EnemyFill").visible = side == 1
+	_setup_juice()
+
+
+## Castle shake nodes, the white lag bars and the screen-shake checkbox.
+func _setup_juice() -> void:
+	_castle_nodes = [$base_1, $base_2]
+	for side in 2:
+		_castle_rest.append(_castle_nodes[side].position)
+		var fill: MeshInstance3D = _castle_bars[side].get_node("PlayerFill" if side == 0 else "EnemyFill")
+		var old: StandardMaterial3D = fill.get_surface_override_material(0)
+		var front := _bar_mat(old.albedo_color, 3)  # the lag bar (2) sits between the dark back (1) and the fill
+		fill.set_surface_override_material(0, front)
+		var lag := MeshInstance3D.new()
+		lag.mesh = fill.mesh
+		lag.transform = fill.transform
+		lag.set_surface_override_material(0, _bar_mat(Color.WHITE, 2))
+		lag.position.z = 0.005
+		_castle_bars[side].add_child(lag)
+		_lag_bars.append(lag)
+	var box := $CanvasLayer/Control/StartScreen/Center/Box
+	var check := CheckBox.new()
+	check.text = "Screen shake"
+	check.button_pressed = Bomber.shake_enabled
+	check.focus_mode = Control.FOCUS_NONE
+	check.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	check.toggled.connect(func(on: bool): Bomber.shake_enabled = on)
+	box.add_child(check)
+	for bus in [&"Master", &"Music", &"SFX"]:  # volume sliders, then a mute switch
+		var row := HBoxContainer.new()
+		row.alignment = BoxContainer.ALIGNMENT_CENTER
+		var name_label := Label.new()
+		name_label.text = bus
+		name_label.custom_minimum_size.x = 80
+		var slider := HSlider.new()
+		slider.max_value = 1.0
+		slider.step = 0.05
+		slider.custom_minimum_size.x = 160
+		slider.focus_mode = Control.FOCUS_NONE
+		slider.value = db_to_linear(AudioServer.get_bus_volume_db(AudioServer.get_bus_index(bus)))
+		slider.value_changed.connect(func(v: float): audio.set_volume(bus, v))
+		row.add_child(name_label)
+		row.add_child(slider)
+		box.add_child(row)
+	var mute := CheckBox.new()
+	mute.text = "Mute"
+	mute.button_pressed = AudioServer.is_bus_mute(0)
+	mute.focus_mode = Control.FOCUS_NONE
+	mute.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	mute.toggled.connect(audio.set_muted)
+	box.add_child(mute)
+
+
+func _bar_mat(c: Color, priority: int) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = c
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.no_depth_test = true
+	m.render_priority = priority
+	return m
+
+
+## Always puts the game speed back, so a reload during slow motion never leaves it slow.
+func _exit_tree() -> void:
+	Engine.time_scale = 1.0
+
+
+## A tiny splash of `amount` drops in `color` at `at`, counted against max_hit_effects when `capped`.
+func _drops(at: Vector3, color: Color, amount: int, size: float, capped := true) -> void:
+	var d: CPUParticles3D = drops_scene.instantiate()
+	d.color = color
+	d.amount = amount
+	d.scale_amount_min *= size
+	d.scale_amount_max *= size
+	d.position = at
+	d.finished.connect(d.queue_free)
+	if capped:
+		_hit_effects += 1
+		d.tree_exited.connect(func(): _hit_effects -= 1)
+	_effects.add_child(d)
+
+
+func _fruit_color(u: Unit) -> Color:
+	return fruit_colors.get(u.type, default_fruit_color)
+
+
+## A flat disc on the floor where a fruit fell; it fades away and frees itself.
+func _splat(u: Unit) -> void:
+	var c := _fruit_color(u)
+	if not _splat_mats.has(c):
+		var m := StandardMaterial3D.new()
+		m.albedo_color = c
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_splat_mats[c] = m
+	var disc := MeshInstance3D.new()
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = splat_size * 0.5
+	mesh.bottom_radius = splat_size * 0.5
+	mesh.height = 0.01
+	mesh.radial_segments = 12
+	mesh.rings = 1
+	disc.mesh = mesh
+	disc.material_override = _splat_mats[c]
+	disc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	disc.position = _fruit_spot(u) * Vector3(1, 0, 1) + Vector3(0, 0.03, 0)
+	disc.transparency = 1.0 - splat_alpha
+	_effects.add_child(disc)
+	var tw := disc.create_tween()
+	tw.tween_interval(splat_hold)
+	tw.tween_property(disc, "transparency", 1.0, splat_fade)
+	tw.tween_callback(disc.queue_free)
+
+
+## A castle was hit: shake it and drop chunks, at most once per castle_fx_interval; the white bar waits.
+func _castle_hit(side: int) -> void:
+	_lag_hold[side] = castle_lag_delay
+	var now := Time.get_ticks_msec() / 1000.0
+	if now < _castle_next_fx[side]:
+		return
+	_castle_next_fx[side] = now + castle_fx_interval
+	_castle_shake[side] = castle_shake_time
+	if _hit_effects < max_hit_effects:
+		_drops(_castle_nodes[side].global_position + Vector3(0, 1.5, 0), castle_chunk_color, castle_chunk_amount, 1.0)
+
+
+## Slow motion, a big burst and a camera jolt. Engine.time_scale slows both sides alike, so the
+## match result is unchanged; it is restored after fall_slow_time real seconds (and in _exit_tree).
+func _castle_fell(side: int) -> void:
+	_drops(_castle_nodes[side].global_position + Vector3(0, 1.5, 0), castle_chunk_color, fall_burst_amount, fall_burst_size, false)
+	Engine.time_scale = fall_time_scale
+	get_tree().create_timer(fall_slow_time, true, false, true).timeout.connect(func(): Engine.time_scale = 1.0)
+	var cam := get_viewport().get_camera_3d()
+	if cam and Bomber.shake_enabled:
+		var jolt := func(left: float):
+			var s := fall_shake_strength * left * left
+			cam.h_offset = randf_range(-s, s)
+			cam.v_offset = randf_range(-s, s)
+		create_tween().tween_method(jolt, 1.0, 0.0, fall_shake_time)
 
 
 ## Developer tool: a button under your gold that gives your side `dev_gold` more.
@@ -147,7 +334,7 @@ func _physics_process(delta: float) -> void:
 		battle.step(delta)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if battle == null:
 		return
 	# Army shows spawned units only; queued ones (still counted by the limits) follow as (+N)
@@ -161,6 +348,15 @@ func _process(_delta: float) -> void:
 		var ratio := maxf(c.hp / c.max_hp, 0.001)
 		_castle_bars[side].get_node("PlayerFill").scale.x = ratio
 		_castle_bars[side].get_node("EnemyFill").scale.x = ratio
+		$Orchard.set_castle_damage(side, ratio)
+		_lag_hold[side] -= delta
+		if ratio >= _lag[side]:
+			_lag[side] = ratio
+		elif _lag_hold[side] <= 0.0:
+			_lag[side] = maxf(ratio, _lag[side] - castle_lag_speed * delta)
+		_lag_bars[side].scale.x = _lag[side]
+		_castle_shake[side] -= delta
+		_castle_nodes[side].position = _castle_rest[side] + (Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)) * castle_shake_strength if _castle_shake[side] > 0.0 else Vector3.ZERO)
 	_show_numbers()
 	_move_shots()
 	_show_training()
@@ -176,6 +372,7 @@ func buy(side: int, unit_type: String) -> void:
 	if battle.winner >= 0:  # keep the result on screen
 		return
 	var why := battle.buy(side, unit_type)
+	audio.play("refuse" if why != "" else "buy")
 	if why != "":
 		_show_message(why)
 
@@ -336,11 +533,37 @@ func _on_damaged(u: Unit, amount: float) -> void:
 	# a fruit's last hit (Battle never hurts the dead); a bomber whose fuse ran out was not defeated by you
 	if u.hp <= 0.0 and u.side == 1 and not u.is_structure and not (u.state == "explode" and u.work_timer <= 0.0):
 		_match.defeated += 1
+	if u.type == "castle":  # castles have no view: shake the model, drop chunks, lag the bar
+		_castle_hit(u.side)
+	elif not u.is_structure and _views.has(u):
+		if u.hp <= 0.0:
+			_splat(u)
+		if _hit_effects < max_hit_effects and u.hp > 0.0:
+			_views[u].flash(hit_flash_time)
+			_drops(_fruit_spot(u), _fruit_color(u), hit_drop_amount, hit_drop_size)
 	if u.state == "explode" and u.hp <= 0.0:  # a bomber popping itself: the blast says it all
 		return
 	_pending_damage[u] = _pending_damage.get(u, 0.0) + amount
 	if _views.has(u):  # castles have no view, so they don't shake
 		_views[u].shake()
+
+
+## A worker emptied its bag: a floating "+N" over it and a bump of that side's gold counter.
+func _on_gold_delivered(u: Unit, amount: int) -> void:
+	if _views.has(u):
+		var n: Label3D = damage_number_scene.instantiate()
+		n.text = "+%d" % amount
+		n.modulate = gold_number_color
+		n.position = _views[u].number_anchor()
+		_effects.add_child(n)
+	if u.side == 0:
+		var label: Label = %PlayerGold
+		label.pivot_offset = Vector2(0, label.size.y * 0.5)
+		if _bump_tween:
+			_bump_tween.kill()
+		_bump_tween = create_tween()
+		_bump_tween.tween_property(label, "scale", Vector2.ONE * gold_bump_scale, gold_bump_time * 0.4)
+		_bump_tween.tween_property(label, "scale", Vector2.ONE, gold_bump_time * 0.6)
 
 
 func _on_healed(healer: Unit, target: Unit, amount: float) -> void:
@@ -621,6 +844,7 @@ func _record_match(is_win: bool, level: int) -> void:
 func start_match() -> void:
 	%StartScreen.hide()
 	_playing = true
+	audio.set_music("battle")
 
 
 ## Called by the between-rounds screen: a fresh battle with the round tally kept, skipping the start screen.
@@ -642,11 +866,14 @@ func main_menu() -> void:
 
 
 func _reset_match() -> void:
+	Engine.time_scale = 1.0  # a castle-fall slow motion must never carry into the next match
 	_rounds_won.fill(0)
 	_match = {time = 0.0, trained = 0, defeated = 0}
 
 
 func _on_side_lost(side: int) -> void:
+	audio.set_music("")
+	_castle_fell(side)
 	_stop_targeting()
 	close_menu()
 	var round_winner := 1 - side
@@ -665,7 +892,7 @@ func _on_side_lost(side: int) -> void:
 	%NextRoundButton.visible = not decided
 	%PlayAgainButton.visible = decided
 	%MenuButton.visible = decided
-	get_tree().create_timer(end_screen_delay).timeout.connect(%EndScreen.show)
+	get_tree().create_timer(end_screen_delay, true, false, true).timeout.connect(%EndScreen.show)  # real time: slow motion must not delay it
 
 
 ## Writes the rounds won by each side to the HUD and to the between-rounds / end screen.

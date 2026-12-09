@@ -13,6 +13,7 @@ signal projectile_removed(p: Dictionary)
 signal effect(kind: String, pos: float, radius: float)
 signal side_lost(side: int)  ## that side's castle fell; the battle is over
 signal damaged(u: Unit, amount: float)  ## a living unit, wall, tower or castle lost health
+signal gold_delivered(u: Unit, amount: int)  ## a worker emptied its bag at its castle (presentation only)
 signal healed(healer: Unit, target: Unit, amount: float)  ## a healer restored health this step
 
 var bal: Balance
@@ -490,6 +491,7 @@ func _tick_worker(u: Unit, dt: float) -> void:
 		"to_base":
 			if _move(u, dt, base_pos(u.side)):
 				gold[u.side] += u.bag  # a turned worker's bag goes to its new side
+				gold_delivered.emit(u, u.bag)
 				u.bag = 0
 				u.digs = 0
 				u.state = "to_mine"
