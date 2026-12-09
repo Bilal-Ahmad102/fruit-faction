@@ -65,6 +65,10 @@ Destroy the enemy castle to win a round; you lose it if yours falls. A match is 
 - [x] Effekseer explosion for the Suicide Bomber
 - [x] Ability effects for the other fruits
 - [x] Home page, profile page and leaderboard (this device)
+- [x] Core juice (hit flash, splats, gold pop, castle damage)
+- [x] Sound (effects, music, volume and mute)
+- [x] Orchard environment (ground, sky, castles, mine)
+- [ ] UI theme (fonts, buttons, portraits, ability icons)
 
 ## Out of scope
 For the future, not now:

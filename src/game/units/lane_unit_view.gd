@@ -15,6 +15,7 @@ const SPREAD := 2.0  ## world units of sideways crowd spread; visual only, never
 ## Overlay alpha: how strongly the model takes its team colour. Model stays recognisable, side shows on a phone.
 const TINT := 0.45
 const HOVER := Color(1, 1, 1, 0.4)  ## overlay on the fruit under the pointer
+const FLASH := Color(1, 1, 1, 0.85)  ## overlay for a hit flash
 const HOVER_RING := 1.4             ## how much its ring grows
 static var _mats := {}  ## shared by every unit: "kind:colour" -> material
 
@@ -34,6 +35,8 @@ var action_time := 1.0    ## seconds one attack (or dig) takes; the action anima
 var _last_pos := NAN
 var _dying := false
 var _shake_left := 0.0
+var _flash_left := 0.0
+var _highlighted := false
 var _exploding := false  ## was mid-fuse when last alive: dies by bursting, not squishing
 
 
@@ -71,6 +74,9 @@ func _apply_team_colors() -> void:
 func set_highlight(on: bool) -> void:
 	for ring in [_player_ring, _enemy_ring]:
 		ring.scale *= HOVER_RING if on else 1.0 / HOVER_RING
+	_highlighted = on
+	if _flash_left > 0.0:
+		return  # the flash ends by restoring the right overlay
 	if not on and team_colors.size() == 2:
 		_apply_team_colors()
 		return
@@ -87,17 +93,32 @@ func _mat(kind: String, c: Color) -> StandardMaterial3D:
 		if kind == "bar":
 			m.no_depth_test = true
 			m.render_priority = 2
-		elif kind == "tint" or kind == "hover":
+		elif kind == "tint" or kind == "hover" or kind == "flash":
 			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 			m.albedo_color.a = TINT if kind == "tint" else c.a
 		_mats[key] = m
 	return _mats[key]
 
 
+## Flashes the whole model white for `time` seconds, then puts back the hover or enemy-tint overlay.
+func flash(time: float) -> void:
+	_flash_left = time
+	_set_overlay(_mat("flash", FLASH))
+
+
+func _set_overlay(m: Material) -> void:
+	for mi in pivot.find_children("*", "MeshInstance3D", true, false):
+		mi.material_overlay = m
+
+
 func _process(delta: float) -> void:
 	if unit == null:
 		return
 	_shake_left -= delta
+	if _flash_left > 0.0:
+		_flash_left -= delta
+		if _flash_left <= 0.0:
+			_set_overlay(_mat("hover", HOVER) if _highlighted else _mat("tint", team_colors[1]) if unit.side == 1 and team_colors.size() == 2 else null)
 	pivot.position = Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)) * shake_strength if _shake_left > 0.0 else Vector3.ZERO
 	position = lane_origin + Vector3(unit.pos, 0.0, row_offset(unit))
 	var yours := unit.side == 0

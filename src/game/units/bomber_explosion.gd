@@ -13,6 +13,8 @@ extends Node3D
 @export var shake_time := 0.4
 @export var lifetime := 2.2        ## everything has faded by now
 
+static var shake_enabled := true  ## the screen-shake switch on the start screen; static so it survives reloads
+
 var radius := 1.0  ## blast radius, set by the arena before adding
 
 @onready var _emitter: Node3D = $Emitter
@@ -48,7 +50,7 @@ func _burst(mesh: MeshInstance3D, from: float, to: float, time: float) -> void:
 ## Jolts the camera's view (not the camera itself), dying away to rest.
 func _shake() -> void:
 	var cam := get_viewport().get_camera_3d()
-	if cam == null:
+	if cam == null or not shake_enabled:
 		return
 	var jolt := func(left: float):
 		var s := shake_strength * left * left

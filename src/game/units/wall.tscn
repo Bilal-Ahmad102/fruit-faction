@@ -7,7 +7,7 @@
 size = Vector3(0.6, 1.8, 3.4)
 
 [sub_resource type="StandardMaterial3D" id="Mat_wood"]
-albedo_color = Color(0.55, 0.36, 0.2, 1)
+albedo_color = Color(0.74, 0.69, 0.60, 1)
 
 [sub_resource type="BoxMesh" id="Box_mark"]
 size = Vector3(0.66, 0.2, 3.46)

@@ -24,3 +24,7 @@
 | 010 | Effekseer explosion for the Suicide Bomber | Visual/Feel | Complete | N/A |
 | 011 | Ability effects for the other fruits | Visual/Feel | Complete | N/A |
 | 012 | Home page, profile page and leaderboard | UI | Complete | N/A |
+| 013 | Core juice | Visual/Feel | Complete | N/A |
+| 014 | Sound | Visual/Feel | Complete | N/A |
+| 015 | Orchard environment | Visual/Feel | Complete | N/A |
+| 016 | UI theme | UI | Ready | N/A |
