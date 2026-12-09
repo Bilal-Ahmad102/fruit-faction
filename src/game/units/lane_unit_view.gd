@@ -129,6 +129,7 @@ func _process(delta: float) -> void:
 	var cam := get_viewport().get_camera_3d()
 	if cam:
 		_bar.global_basis = cam.global_basis
+	_bar.visible = not _dying and unit.hp < unit.max_hp  # story 016: no bar at full health
 	_player_fill.scale.x = maxf(unit.hp / unit.max_hp, 0.001)
 	_enemy_fill.scale.x = _player_fill.scale.x
 	if not unit.alive:

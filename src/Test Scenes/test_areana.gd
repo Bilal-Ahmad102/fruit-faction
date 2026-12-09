@@ -114,6 +114,9 @@ var _bump_tween: Tween
 var _ai: EnemyAI
 var audio := AudioManager.new()  ## sounds and music, fed by Battle's signals
 var _playing := false      ## the battle runs only between Play and the end of the match
+## Seconds a screen takes to fade in or out (0 = switch at once).
+@export var screen_fade := 0.2
+var _fades := {}  ## screen -> its running Tween
 static var _skip_start_once := false  ## Next Round and Play Again reload the scene straight into a fight
 static var _rounds_won: Array[int] = [0, 0]  ## per side; static so it survives the reload between rounds
 static var _level := 1     ## the computer's level; static, not saved: back to 1 when the game is closed
@@ -128,6 +131,11 @@ var _targets: Array[Unit] = []
 
 
 func _ready() -> void:
+	$CanvasLayer/Control.theme = GameTheme.build()  # one theme for every screen below
+	for screen: ColorRect in [%StartScreen, %EndScreen]:
+		screen.color = GameTheme.SCREEN_DIM
+	for screen: ColorRect in [%ProfilePage, %LeaderboardPage]:
+		screen.color = GameTheme.SCREEN_SOLID
 	if OS.is_debug_build():  # editor and debug exports only, never the released game
 		_add_dev_gold_button()
 	_show_score()
@@ -346,6 +354,7 @@ func _process(delta: float) -> void:
 	for side in 2:
 		var c: Unit = battle.castles[side]
 		var ratio := maxf(c.hp / c.max_hp, 0.001)
+		_castle_bars[side].visible = c.hp < c.max_hp  # story 016: no bar at full health
 		_castle_bars[side].get_node("PlayerFill").scale.x = ratio
 		_castle_bars[side].get_node("EnemyFill").scale.x = ratio
 		$Orchard.set_castle_damage(side, ratio)
@@ -811,23 +820,45 @@ func _update_target_bar() -> void:
 
 # --- Home, profile and leaderboard ------------------------------------------------
 
+## Fades `screen` in (on) or out (off) over `screen_fade` seconds, never leaving it half-faded or stuck:
+## a new fade on the same screen replaces the old one, and ends at alpha 1 with the right visibility.
+func _fade_screen(screen: Control, on: bool) -> void:
+	if _fades.has(screen):
+		_fades[screen].kill()
+	if screen_fade <= 0.0 or (not on and not screen.visible):
+		screen.modulate.a = 1.0
+		screen.visible = on
+		return
+	if on:
+		screen.modulate.a = 0.0
+		screen.show()
+	var tw := create_tween().set_ignore_time_scale(true)  # the castle-fall slow motion must not stretch it
+	_fades[screen] = tw
+	tw.tween_property(screen, "modulate:a", 1.0 if on else 0.0, screen_fade)
+	tw.tween_callback(func():
+		screen.visible = on
+		screen.modulate.a = 1.0)
+
+
 ## Called by the home page's Profile button.
 func show_profile() -> void:
-	%StartScreen.hide()
+	_fade_screen(%StartScreen, false)
 	%ProfilePage.open(_profile)
+	_fade_screen(%ProfilePage, true)
 
 
 ## Called by the home page's Leaderboard button.
 func show_leaderboard() -> void:
-	%StartScreen.hide()
+	_fade_screen(%StartScreen, false)
 	%LeaderboardPage.open(_profile)
+	_fade_screen(%LeaderboardPage, true)
 
 
 ## Called by the Back buttons.
 func show_home() -> void:
-	%ProfilePage.hide()
-	%LeaderboardPage.hide()
-	%StartScreen.show()
+	_fade_screen(%ProfilePage, false)
+	_fade_screen(%LeaderboardPage, false)
+	_fade_screen(%StartScreen, true)
 
 
 ## Saves a decided match. Not with the computer off, nor with the start screen off (test tools).
@@ -842,7 +873,7 @@ func _record_match(is_win: bool, level: int) -> void:
 
 ## Called by the start screen's Play button.
 func start_match() -> void:
-	%StartScreen.hide()
+	_fade_screen(%StartScreen, false)
 	_playing = true
 	audio.set_music("battle")
 
@@ -892,7 +923,7 @@ func _on_side_lost(side: int) -> void:
 	%NextRoundButton.visible = not decided
 	%PlayAgainButton.visible = decided
 	%MenuButton.visible = decided
-	get_tree().create_timer(end_screen_delay, true, false, true).timeout.connect(%EndScreen.show)  # real time: slow motion must not delay it
+	get_tree().create_timer(end_screen_delay, true, false, true).timeout.connect(_fade_screen.bind(%EndScreen, true))  # real time: slow motion must not delay it
 
 
 ## Writes the rounds won by each side to the HUD and to the between-rounds / end screen.

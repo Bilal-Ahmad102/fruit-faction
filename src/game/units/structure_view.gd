@@ -25,6 +25,7 @@ func _process(delta: float) -> void:
 		n.visible = yours
 	for n in [$Body/EnemyMark, $HealthBar/EnemyFill]:
 		n.visible = not yours
+	_bar.visible = not _sinking and unit.hp < unit.max_hp  # story 016: no bar at full health
 	$HealthBar/PlayerFill.scale.x = maxf(unit.hp / unit.max_hp, 0.001)
 	$HealthBar/EnemyFill.scale.x = $HealthBar/PlayerFill.scale.x
 	var cam := get_viewport().get_camera_3d()
