@@ -27,4 +27,4 @@
 | 013 | Core juice | Visual/Feel | Complete | N/A |
 | 014 | Sound | Visual/Feel | Complete | N/A |
 | 015 | Orchard environment | Visual/Feel | Complete | N/A |
-| 016 | UI theme | UI | Ready | N/A |
+| 016 | UI theme | UI | Complete | N/A |

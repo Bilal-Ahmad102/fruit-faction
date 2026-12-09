@@ -6,6 +6,24 @@ extends Button
 @export_enum("You", "Enemy") var side := 0
 @export var unit_type := "worker"
 
+const BUTTON_SIZE := Vector2(84, 90)  ## px; portrait on top, name and price under it
+const COMPACT_MARGIN := 4             ## px, content padding
+const PORTRAIT_SIZE := 40             ## px, icon_max_width
+
+
+func _ready() -> void:
+	var path := "res://src/ui/avatars/%s.png" % unit_type  # avatars are named by their units.csv id
+	if ResourceLoader.exists(path):
+		icon = load(path)
+	expand_icon = true
+	vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+	icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	add_theme_constant_override("icon_max_width", PORTRAIT_SIZE)
+	add_theme_constant_override("h_separation", 0)
+	for state in GameTheme.BUTTON_FACES:  # tighter padding than the theme's, so a long name still fits
+		add_theme_stylebox_override(state, GameTheme.box(GameTheme.BUTTON_FACES[state], GameTheme.WOOD_EDGE if state != "focus" else Color(0, 0, 0, 0), COMPACT_MARGIN, COMPACT_MARGIN))
+	custom_minimum_size = custom_minimum_size.max(BUTTON_SIZE)
+
 
 func _pressed() -> void:
 	owner.buy(side, unit_type)
